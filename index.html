@@ -1578,7 +1578,7 @@ if(!G)G={on:false,cal:'primary',calName:'',map:{},sig:{},err:''};
 function saveG(){try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}}
 if(!(window.claude&&window.claude.use))mcpReady=true;
 try{if(window.claude&&window.claude.use)window.claude.use('mcp').then(m=>{MCP=m;mcpReady=true;if(view==='owner')renderOwner();if(G.on)gSync()}).catch(()=>{mcpReady=true})}catch(e){}
-const GCLIENT='';/* paste the Google OAuth client ID here to turn on real automatic sync */
+const GCLIENT='598076699850-qb3glk6kj8r8tr6bi36749uou97baccp.apps.googleusercontent.com';/* paste the Google OAuth client ID here to turn on real automatic sync */
 let gTok=null,gExp=0,gisP=null;
 function gLoadGis(){return gisP||(gisP=new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=res;e.onerror=rej;document.head.appendChild(e)}))}
 function gToken(interactive){return gLoadGis().then(()=>new Promise((res,rej)=>{if(gTok&&Date.now()<gExp-60000)return res(gTok);
