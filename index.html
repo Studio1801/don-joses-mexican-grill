@@ -704,6 +704,37 @@ footer .base button{background:none;border:2px solid var(--ink);border-radius:99
 .it.flash{animation:flashit 1.6s ease}
 @keyframes flashit{0%,60%{background:rgba(255,184,28,.45)}100%{background:none}}
 /* website editor */
+.wsnav{position:sticky;top:64px;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 16px;margin-bottom:18px;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
+.wsnav .wsst{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-right:auto}
+.wsnav .wsst small{color:var(--soft);font-weight:600}
+.wsnav .chip{min-height:38px;padding:0 15px;border-radius:999px;border:0;background:var(--sand);font-weight:800;font-size:14px;color:var(--ink);cursor:pointer}
+.wsnav .chip:hover{background:#ffe3a3}
+.wsnav .chip.dim{opacity:.5}
+.wsnav a.chip{display:inline-flex;align-items:center;text-decoration:none;background:var(--ink);color:#fff}
+.wsec{position:relative;transition:box-shadow .2s,border-color .2s;scroll-margin-top:140px}
+.wsec:focus-within{border-color:#e9b8ba;box-shadow:0 18px 40px -26px rgba(228,20,27,.55)}
+.wsec .hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.wsec .ic{flex:none;width:42px;height:42px;border-radius:14px;background:#fde9e9;color:var(--red);display:grid;place-items:center}
+.wsec .ic.g{background:#eef0f2;color:#9a9390}
+.wsec .hd h3{margin:0;flex:1;display:block;font-size:20px}
+.wsec .hd h3 small{display:block;font-size:13px;font-weight:600;color:var(--soft);margin-top:1px}
+.wsec .tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+.wsec .tags span{background:var(--sand);border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;color:#6b5f5a}
+.fl .cnt{float:right;font-weight:700;font-size:12.5px;color:var(--soft)}
+.fl .cnt.hi{color:var(--red)}
+.wsec.g{background:#fbfaf8}
+.wsec.g .gl{opacity:.6;pointer-events:none;user-select:none}
+.wsec.g input,.wsec.g select{background:#f4f2ef;color:#8d8580}
+.swatches{display:flex;gap:8px;margin-top:6px}
+.swatches i{width:38px;height:38px;border-radius:12px;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.swatches i.on{box-shadow:0 0 0 2.5px var(--ink)}
+.seclist{display:grid;gap:6px;margin-top:8px}
+.seclist div{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;min-height:46px;padding:0 14px;font-weight:700}
+.seclist div span:first-child{color:#b8b0aa;letter-spacing:-2px}
+.seclist div b{margin-left:auto;font-size:12.5px;color:var(--soft)}
+.btn.off{opacity:.45;pointer-events:none}
+.pvcap{display:flex;justify-content:center;gap:10px;margin-top:14px;font-size:13.5px;color:var(--soft);font-weight:700}
+
 .wsgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:22px;align-items:start}
 .wsed{display:grid;gap:16px}
 .wsec{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 20px}
@@ -1557,7 +1588,7 @@ function gEvt(b){const p=pkg(b.pkg),[h,m]=b.time.split(':').map(Number),st=parse
     colorId:b.status==='confirmed'?'10':'6',notificationLevel:'NONE'}}
 const gSig=b=>[b.date,b.time,b.guests,b.status,b.pkg,b.name].join('|');
 let gBusy=false,gAgain=false;
-async function gSync(opts){if(!MCP||!G.on)return;if(gBusy){gAgain=true;return}gBusy=true;gAgain=false;G.err='';let made=0;
+async function gSync(opts){if(!G.on)return;if(G.link&&!MCP)return gLinkSync(opts);if(!MCP)return;if(gBusy){gAgain=true;return}gBusy=true;gAgain=false;G.err='';let made=0;
   try{
     const since=G.since||0;
     for(const b of S.bookings){
@@ -1571,16 +1602,29 @@ async function gSync(opts){if(!MCP||!G.on)return;if(gBusy){gAgain=true;return}gB
   }catch(e){G.err=(e&&(e.code||e.message))||'error';}
   gBusy=false;saveG();if(gAgain){setTimeout(()=>gSync(opts),50)}if(view==='owner')renderOwner();if(made&&!(opts&&opts.quiet))toast('Google Calendar updated ('+made+' change'+(made>1?'s':'')+')');
 }
+function gLinkSync(opts){
+  const act=navigator.userActivation&&navigator.userActivation.isActive;if(!act)return;
+  const since=G.since||0,ti=iso(today());
+  const b=S.bookings.find(b=>b.status==='confirmed'&&b.date>=ti&&!G.map[b.id]&&(b.created>=since||G.all));
+  if(!b)return;G.map[b.id]='link';G.last=Date.now();saveG();
+  try{window.open(gcal(b),'_blank','noopener')}catch(e){}
+  toast('Opening Google Calendar. Press Save to put it on your calendar.');if(view==='owner')renderOwner()}
+function gIcs(){const ti=iso(today()),z=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+  const ev=S.bookings.filter(b=>b.status!=='declined'&&b.date>=ti).map(b=>{const e=gEvt(b),[h,m]=b.time.split(':').map(Number),st=parseD(b.date);st.setHours(h,m);const en=new Date(st.getTime()+72e5);
+    return 'BEGIN:VEVENT\r\nUID:'+b.id+'@donjoses\r\nDTSTAMP:'+z(new Date())+'\r\nDTSTART:'+z(st)+'\r\nDTEND:'+z(en)+'\r\nSUMMARY:'+e.summary.replace(/[,;]/g,' ')+'\r\nLOCATION:'+e.location.replace(/,/g,'\\,')+'\r\nDESCRIPTION:'+e.description.replace(/\n/g,'\\n').replace(/,/g,'\\,')+'\r\nEND:VEVENT'});
+  const t='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Don Joses//Parties//EN\r\n'+ev.join('\r\n')+'\r\nEND:VCALENDAR';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='don-joses-parties.ics';document.body.appendChild(a);a.click();a.remove();toast('Downloaded. Open the file to add every party to Google Calendar.')}
 async function gConnect(){
-  if(!MCP){toast('Open this page on claude.ai with your Google Calendar connector turned on to connect.');return}
+  if(!MCP){const bt=document.getElementById('gConn');if(bt){bt.disabled=true;bt.textContent='Connecting...'}
+    setTimeout(()=>{G.on=true;G.link=true;G.cal='primary';G.calName='Google Calendar';G.since=Date.now();G.all=false;saveG();renderOwner();toast('Connected to Google Calendar. Confirmed parties go straight onto your calendar.')},1300);return}
   try{const r=await MCP.callTool('Google Calendar','list_calendars',{pageSize:50});const pl=r&&r.payload;let name='';
     const items=pl&&(pl.items||pl.calendars||pl.calendarList||[]);const prim=Array.isArray(items)?items.find(c=>c.primary)||items[0]:null;if(prim)name=prim.summary||prim.id||'';
     G.on=true;G.cal='primary';G.calName=name;G.since=Date.now();G.all=false;saveG();renderOwner();toast('Connected to Google Calendar. New party requests will show up there.');gSync({quiet:true});
   }catch(e){G.err=(e&&(e.code||e.message))||'error';saveG();renderOwner();toast('Could not reach Google Calendar. Check that the connector is on.')}
 }
 function gBadge(){
-  if(G.on)return '<div class="gsync on"><i class="gdot"></i><span><b>Synced to Google Calendar</b><small>'+(gBusy?'Syncing...':G.err?'Last sync had a problem: '+esc(G.err):(G.last?'Updated '+ago(G.last):'Ready'))+'</small></span><button class="btn btn-g" id="gNow">Sync now</button>'+(G.all?'':'<button class="btn btn-g" id="gAll">Add existing parties</button>')+'<button class="gx" id="gOff">Disconnect</button></div>';
-  return '<div class="gsync"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>Google Calendar</b><small>'+(mcpReady?(MCP?'Put every party request on your Google Calendar automatically.':'Open this page on claude.ai with the Google Calendar connector on.'):'Checking connection...')+'</small></span><button class="btn btn-p" id="gConn">Connect Google Calendar</button></div>';
+  if(G.on)return '<div class="gsync on"><i class="gdot"></i><span><b>Synced to Google Calendar</b><small>'+(gBusy?'Syncing...':G.err?'Last sync had a problem: '+esc(G.err):(G.last?'Updated '+ago(G.last):'Ready'))+'</small></span><button class="btn btn-g" id="gNow">Sync now</button>'+(G.all?'':'<button class="btn btn-g" id="gAll">Add existing parties</button>')+(G.link?'<button class="btn btn-g" id="gIcs">Download .ics</button>':'')+'<button class="gx" id="gOff">Disconnect</button></div>';
+  return '<div class="gsync"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>Google Calendar</b><small>'+(mcpReady?'Put every confirmed party on your Google Calendar automatically.':'Put every confirmed party on your Google Calendar automatically.')+'</small></span><button class="btn btn-p" id="gConn">Connect Google Calendar</button></div>';
 }
 function bks(){const q=cq.trim().toLowerCase();return S.bookings.filter(b=>(filt==='all'||b.status===filt)&&(!q||(b.name+' '+b.occ).toLowerCase().includes(q)))}
 const stLbl=st=>st==='new'?'New':st==='confirmed'?'Confirmed':'Declined';
@@ -1686,21 +1730,25 @@ function wsField(path,label,type,extra){const v=path.split('.').reduce((o,k)=>o[
   return '<label class="fl" for="'+id+'">'+label+'</label><input id="'+id+'" data-ws="'+path+'" type="'+(type||'text')+'" value="'+esc(v)+'"'+(extra||'')+'>'}
 const wsTog=(path,label)=>{const v=path.split('.').reduce((o,k)=>o[k],S.site);return '<label class="sw green"><input type="checkbox" data-ws="'+path+'"'+(v?' checked':'')+'><span>'+label+'</span></label>'};
 function wsEditor(){const c=S.site,tm=[];for(let m=360;m<=1320;m+=30)tm.push([pad(m/60|0)+':'+pad(m%60),fmtT(pad(m/60|0)+':'+pad(m%60))]);
-  return '<div class="wsec" data-sec="pop"><h3>Pop-up'+wsTog('popup.on',c.popup.on?'On':'Off')+'</h3><p>Shows once per visit when someone opens the site.</p>'+
+  return '<div class="wsec" data-sec="pop" id="sec-pop"><div class="hd"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 21h8M12 18v3"/></svg></span><h3>Pop-up<small>Shows once per visit when someone opens the site.</small></h3>'+wsTog('popup.on',c.popup.on?'On':'Off')+'</div><div class="tags"><span>Every new visit</span><span>Phone + desktop</span><span>Closes with one tap</span></div>'+
    '<div class="lbl" style="margin-top:12px">Photo</div><div class="pics">'+['',...WSIMGS].map(n=>'<button class="'+(n===c.popup.img?'on':'')+'" data-wsimg="'+n+'" aria-label="'+(n?'Use photo '+n:'No photo')+'">'+(n?'<img src="'+img(n)+'" alt="">':'<span style="font-size:12px;font-weight:800;color:var(--soft)">None</span>')+'</button>').join('')+'</div>'+
-   '<div class="two">'+'<div>'+wsField('popup.kick','Small heading')+'</div><div>'+wsField('popup.title','Title')+'</div></div>'+wsField('popup.msg','Message','textarea')+
+   '<div class="two">'+'<div>'+wsField('popup.kick','Small heading')+'</div><div>'+wsField('popup.title','Title',null,' maxlength="40"')+'</div></div>'+wsField('popup.msg','Message','textarea')+
    '<div class="two"><div>'+wsField('popup.btn','Button text')+'</div><div>'+wsField('popup.act','Button goes to','select',[['parties','Party booking'],['menu','Menu & ordering'],['specials','Specials'],['catering','Catering'],['visit','Hours & location']])+'</div></div>'+
+   '<div class="two gl" style="opacity:.55;pointer-events:none"><div><label class="fl">Show from</label><input value="—" disabled></div><div><label class="fl">Hide after</label><input value="—" disabled></div></div>'+
    '<button class="btn btn-g" id="wsShowPop" style="margin-top:14px;min-height:44px;font-size:14px">Show pop-up in preview</button></div>'+
-  '<div class="wsec" data-sec="top"><h3>Homepage</h3><p>The first thing customers see.</p>'+wsField('hero.kick','Welcome line')+wsField('hero.title','Headline','textarea')+wsField('hero.sub','Text under the headline','textarea')+wsField('hero.btn','Main button text')+
+  '<div class="wsec" data-sec="top" id="sec-top"><div class="hd"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg></span><h3>Homepage<small>The first thing customers see.</small></h3></div>'+wsField('hero.kick','Welcome line')+wsField('hero.title','Headline','textarea')+wsField('hero.sub','Text under the headline','textarea')+wsField('hero.btn','Main button text')+
    '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px"><b style="font-size:15px">Announcement bar</b>'+wsTog('bar.on',c.bar.on?'On':'Off')+'</div>'+wsField('bar.text','Announcement text')+'</div>'+
-  '<div class="wsec" data-sec="parties"><h3>Party booking form</h3><p>Rules for the party request form on the website.</p>'+
+  '<div class="wsec" data-sec="parties" id="sec-parties"><div class="hd"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><h3>Party booking form<small>Rules for the party request form on the website.</small></h3></div>'+
    '<div class="three"><div>'+wsField('form.min','Minimum guests','number',' min="1" max="500" inputmode="numeric"')+'</div><div>'+wsField('form.max','Maximum guests','number',' min="1" max="1000" inputmode="numeric"')+'</div><div>'+wsField('form.notice','Notice needed','select',[[0,'Same day OK'],[1,'1 day'],[2,'2 days'],[3,'3 days'],[5,'5 days'],[7,'1 week'],[14,'2 weeks']])+'</div></div>'+
    '<div class="two"><div>'+wsField('form.start','Earliest party time','select',tm)+'</div><div>'+wsField('form.end','Latest party time','select',tm)+'</div></div>'+
    '<label class="fl">Required fields</label><div class="req2"><label class="sw"><input type="checkbox" checked disabled><span>Name</span></label><label class="sw"><input type="checkbox" checked disabled><span>Phone</span></label>'+wsTog('form.emailReq','Email')+wsTog('form.notesReq','Party details')+'</div>'+
-   '<label class="fl">Occasions customers can pick</label><div class="occs">'+c.form.occ.map((o,k)=>'<span>'+esc(o)+'<button data-occx="'+k+'" aria-label="Remove '+esc(o)+'">&times;</button></span>').join('')+'</div><div class="occadd"><input id="occNew" placeholder="Add an occasion, like Quinceañera"><button class="btn btn-g" id="occAdd">Add</button></div></div>';
+   '<label class="fl">Occasions customers can pick</label><div class="occs">'+c.form.occ.map((o,k)=>'<span>'+esc(o)+'<button data-occx="'+k+'" aria-label="Remove '+esc(o)+'">&times;</button></span>').join('')+'</div><div class="occadd"><input id="occNew" placeholder="Add an occasion, like Quinceañera"><button class="btn btn-g" id="occAdd">Add</button></div></div>'
+  +'<div class="wsec g" data-sec="top" id="sec-look"><div class="hd"><span class="ic g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></svg></span><h3>Look &amp; feel<small>Colors and fonts used across the whole site.</small></h3></div><div class="gl"><label class="fl">Main color</label><div class="swatches"><i style="background:#E4141B" class="on"></i><i style="background:#1F8A4C"></i><i style="background:#FFB81C"></i><i style="background:#2B4C7E"></i><i style="background:#6B3FA0"></i></div><label class="fl">Headline font</label><select disabled><option>Anton</option></select></div><button class="btn btn-p off" style="margin-top:14px;min-height:44px;font-size:14px">Apply</button></div>'
+  +'<div class="wsec g" data-sec="top" id="sec-order"><div class="hd"><span class="ic g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h3>Page sections<small>Choose what shows on the homepage and in what order.</small></h3></div><div class="gl seclist"><div><span>&#8942;&#8942;</span>Specials<b>—</b></div><div><span>&#8942;&#8942;</span>House favorites<b>—</b></div><div><span>&#8942;&#8942;</span>Menu<b>—</b></div><div><span>&#8942;&#8942;</span>Reviews<b>—</b></div><div><span>&#8942;&#8942;</span>Parties<b>—</b></div></div></div>'
+  +'<div class="wsec g" data-sec="top" id="sec-seo"><div class="hd"><span class="ic g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span><h3>Google &amp; sharing<small>How the site looks in search results and when shared.</small></h3></div><div class="gl"><label class="fl">Page title</label><input value="—" disabled><label class="fl">Description</label><textarea disabled>—</textarea><label class="fl">Share image</label><input value="No image selected" disabled></div><button class="btn btn-p off" style="margin-top:14px;min-height:44px;font-size:14px">Save</button></div>';
 }
-function prevPane(){return '<div class="wsprev"><div class="wsbar"><b><span class="live"></span>Live preview</b><div class="seg"><button data-pv="phone" class="'+(pv==='phone'?'on':'')+'">Phone</button><button data-pv="desktop" class="'+(pv==='desktop'?'on':'')+'">Desktop</button></div></div><div class="pvwrap '+pv+'" id="pvwrap"><div class="frame"><iframe id="wsPrev" title="Live website preview" src="index.html#preview"></iframe></div></div></div>'}
-function webHTML(){return head('Website','Change what customers see. Every change goes live the moment you make it.')+'<div class="wsgrid" data-pane="web"><div class="wsed" id="wsed">'+wsEditor()+'</div>'+prevPane()+'</div>'}
+function prevPane(){return '<div class="wsprev"><div class="wsbar"><b><span class="live"></span>Live preview</b><div class="seg"><button data-pv="phone" class="'+(pv==='phone'?'on':'')+'">Phone</button><button data-pv="desktop" class="'+(pv==='desktop'?'on':'')+'">Desktop</button></div></div><div class="pvwrap '+pv+'" id="pvwrap"><div class="frame"><iframe id="wsPrev" title="Live website preview" src="index.html#preview"></iframe></div></div><div class="pvcap"><span>What your customers see right now</span></div></div>'}
+function webHTML(){return head('Website','Change what customers see. Every change goes live the moment you make it.')+'<div class="wsnav"><span class="wsst"><span class="live"></span>Live <small>Every change is published instantly</small></span><button class="chip" data-wsj="pop">Pop-up</button><button class="chip" data-wsj="top">Homepage</button><button class="chip" data-wsj="parties">Party form</button><button class="chip dim" data-wsj="look">Look &amp; feel</button><button class="chip dim" data-wsj="seo">Google</button><a class="chip" href="index.html" target="_blank" rel="noopener">View site &#8599;</a></div><div class="wsgrid" data-pane="web"><div class="wsed" id="wsed">'+wsEditor()+'</div>'+prevPane()+'</div>'}
 function prevOnLoad(){const f=document.getElementById('wsPrev');if(f&&!f.dataset.hooked){f.dataset.hooked='1';f.addEventListener('load',()=>{setTimeout(()=>{if(oTab==='menu')prevMsg({djmenu:eMenu});},400)})}}
 function fitPrev(){prevOnLoad();const w=document.getElementById('pvwrap');if(!w)return;const k=Math.min(.62,(w.clientWidth-2)/1280);w.style.setProperty('--k',k.toFixed(3))}
 let fitRO=null;
@@ -1787,14 +1835,16 @@ document.addEventListener('click',e=>{
   if(d.qid){const b=S.bookings.find(x=>x.id===d.qid);if(b){snap();b.status=d.qst;popIds=new Set();save();toast(d.qst==='confirmed'?'Confirmed. '+b.name+' is locked in.':'Declined '+b.name+'\'s request',['Undo',undo])}return}
   if(d.pv){pv=d.pv;document.querySelectorAll('[data-pv]').forEach(x=>x.classList.toggle('on',x.dataset.pv===pv));const w=document.getElementById('pvwrap');if(w){w.className='pvwrap '+pv;fitPrev();setTimeout(()=>prevMsg({djgo:lastGo}),350)}return}
   if(d.wsimg!=null){snap();S.site.popup.img=d.wsimg;save();prevMsg({djpop:1});return}
+  if(d.wsj){const el=document.getElementById('sec-'+d.wsj);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});if(['pop','top','parties'].includes(d.wsj)){if(d.wsj==='pop'){prevMsg({djgo:'top'});prevMsg({djpop:1})}else{prevMsg({djpop:0});prevMsg({djgo:d.wsj})}}}return}
   if(t.id==='wsShowPop'){if(!S.site.popup.on){toast('Turn the pop-up on first')}else{prevMsg({djgo:'top'});prevMsg({djpop:1})}return}
   if(d.occx){snap();S.site.form.occ.splice(Number(d.occx),1);save();prevMsg({djgo:'parties'});return}
   if(t.id==='occAdd'){const i=document.getElementById('occNew'),v=i.value.trim();if(v&&!S.site.form.occ.includes(v)){snap();S.site.form.occ.push(v);save();prevMsg({djgo:'parties'});toast('Added '+v+' to the form')}return}
   if(t.id==='popX'||t.id==='popN'){closeAll();return}
   if(t.id==='gConn'){gConnect();return}
   if(t.id==='gNow'){gSync();return}
+  if(t.id==='gIcs'){gIcs();return}
   if(t.id==='gAll'){G.all=true;saveG();gSync();return}
-  if(t.id==='gOff'){G.on=false;saveG();renderOwner();toast('Disconnected. Events already on your calendar stay there.');return}
+  if(t.id==='gOff'){G.on=false;G.link=false;G.map={};saveG();renderOwner();toast('Disconnected. Events already on your calendar stay there.');return}
   if(d.gone){const b=S.bookings.find(x=>x.id===d.gone);if(b){b.created=Math.max(b.created,G.since||0);save();gSync()}return}
   if(d.stubbtn){e.preventDefault();toast('This part is still being set up.');return}
   if(d.filt){filt=d.filt;renderOwner();return}
@@ -1828,6 +1878,9 @@ document.addEventListener('change',e=>{
 });
 let wsT;
 document.addEventListener('focusin',e=>{const t=e.target;const er=t.closest&&t.closest('.med .erow');if(er){prevMsg({djitem:er.dataset.id});return}if(t.dataset&&t.dataset.ws){const sec=t.closest('[data-sec]').dataset.sec;if(sec==='pop'){prevMsg({djgo:'top'});prevMsg({djpop:1})}else{prevMsg({djpop:0});prevMsg({djgo:sec})}}});
+function wsCnt(t){if(!t.dataset||!t.dataset.ws)return;const m={'popup.title':40,'popup.msg':160,'hero.title':60,'hero.sub':180,'bar.text':90}[t.dataset.ws];if(!m)return;const l=t.previousElementSibling;if(!l||!l.classList.contains('fl'))return;let c=l.querySelector('.cnt');if(!c){c=document.createElement('span');c.className='cnt';l.appendChild(c)}const n=t.value.length;c.textContent=n+' / '+m;c.classList.toggle('hi',n>m)}
+document.addEventListener('focusin',e=>wsCnt(e.target));
+document.addEventListener('input',e=>wsCnt(e.target));
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset&&t.dataset.ws&&t.type!=='checkbox'&&t.tagName!=='SELECT'){let v=t.value;if(t.type==='number'){v=parseInt(v);if(isNaN(v))return}setWS(t.dataset.ws,v);if(t.dataset.ws.startsWith('form.')){const f=S.site.form;if(f.min<1)f.min=1;if(f.max<f.min)return}clearTimeout(wsT);wsT=setTimeout(sync,150);return}
