@@ -1578,6 +1578,19 @@ if(!G)G={on:false,cal:'primary',calName:'',map:{},sig:{},err:''};
 function saveG(){try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}}
 if(!(window.claude&&window.claude.use))mcpReady=true;
 try{if(window.claude&&window.claude.use)window.claude.use('mcp').then(m=>{MCP=m;mcpReady=true;if(view==='owner')renderOwner();if(G.on)gSync()}).catch(()=>{mcpReady=true})}catch(e){}
+const GCLIENT='';/* paste the Google OAuth client ID here to turn on real automatic sync */
+let gTok=null,gExp=0,gisP=null;
+function gLoadGis(){return gisP||(gisP=new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=res;e.onerror=rej;document.head.appendChild(e)}))}
+function gToken(interactive){return gLoadGis().then(()=>new Promise((res,rej)=>{if(gTok&&Date.now()<gExp-60000)return res(gTok);
+  const tc=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly',callback:r=>{if(r.error)return rej(new Error(r.error));gTok=r.access_token;gExp=Date.now()+r.expires_in*1000;res(gTok)},error_callback:e=>rej(new Error(e.type||'popup'))});
+  tc.requestAccessToken({prompt:interactive?'select_account':''})}))}
+async function gApi(m,p,body){const t=await gToken(false);const r=await fetch('https://www.googleapis.com/calendar/v3'+p,{method:m,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===204)return{};if(!r.ok)throw new Error('Google '+r.status);return r.json()}
+const GMCP={callTool:async(srv,tool,i)=>{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone,ev=e=>({summary:e.summary,location:e.location,description:e.description,colorId:e.colorId,start:{dateTime:e.startTime,timeZone:tz},end:{dateTime:e.endTime,timeZone:tz}});
+  if(tool==='create_event'){const r=await gApi('POST','/calendars/primary/events?sendUpdates=none',ev(i));return{payload:{id:r.id}}}
+  if(tool==='update_event'){await gApi('PATCH','/calendars/primary/events/'+i.eventId+'?sendUpdates=none',ev(i));return{payload:{}}}
+  if(tool==='delete_event'){try{await gApi('DELETE','/calendars/primary/events/'+i.eventId+'?sendUpdates=none')}catch(e){}return{payload:{}}}
+  if(tool==='list_calendars'){await gToken(true);const r=await gApi('GET','/users/me/calendarList/primary');return{payload:{items:[{primary:true,summary:r.summary}]}}}}};
+if(GCLIENT&&!(window.claude&&window.claude.use)){MCP=GMCP;mcpReady=true;if(G.on)G.link=false;setTimeout(()=>{if(G.on)gSync({quiet:true})},1500)}
 setTimeout(()=>{if(!mcpReady){mcpReady=true;if(view==='owner')renderOwner()}},11000);
 function findId(o){if(!o||typeof o!=='object')return null;if(typeof o.id==='string'&&o.id)return o.id;if(typeof o.eventId==='string')return o.eventId;for(const k in o){const r=findId(o[k]);if(r)return r}return null}
 function gEvt(b){const p=pkg(b.pkg),[h,m]=b.time.split(':').map(Number),st=parseD(b.date);st.setHours(h,m);const en=new Date(st.getTime()+2*36e5);
