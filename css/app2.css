@@ -516,3 +516,7 @@ body.jobs-on .jhero{padding-top:210px}
 .noprice .fbar .est small:after{content:"We'll quote you when we call";font-size:15px;font-weight:800;color:var(--ink)}
 .pmline{font-size:13.5px;color:var(--soft);margin-top:4px}.pmline b{color:var(--ink)}
 @media (max-width:520px){.pmopt{grid-template-columns:1fr}.pmdh{flex-wrap:wrap}}
+/* specials: start/end time row never overlaps the "to" */
+.sptime{flex:1 1 230px;min-width:0;gap:8px}
+.sptime select{flex:1 1 0;min-width:0;width:auto}
+.sptime span{flex:none;font-weight:700;color:var(--soft)}
