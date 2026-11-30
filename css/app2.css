@@ -568,3 +568,17 @@ html[data-vt=pv]::view-transition-new(pvframe){animation:fadeI .35s .08s var(--e
 /* hero buttons fit on small phones */
 @media (max-width:420px){.hero .acts .btn{padding:0 16px;gap:8px}}
 @media (prefers-reduced-motion:reduce){.prs{scale:1}.omain.enter>*,.omain.enter .stats>*{animation:none}}
+
+/* live preview skeleton while the site loads */
+.pvwrap .frame{position:relative}
+.pvsk{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:12px;padding:22% 9% 0;border-radius:inherit;overflow:hidden;background:linear-gradient(180deg,#2a1f1c 0 38%,#f6efe4 38%);pointer-events:none;transition:opacity .45s var(--ez)}
+.pvwrap.phone .pvsk{inset:38px 12px 14px;border-radius:8px 8px 38px 38px}
+.pvwrap.tablet .pvsk{inset:16px;border-radius:12px}
+.pvwrap.desktop .pvsk{border-radius:14px;padding-top:9%}
+.pvsk i{display:block;height:14px;border-radius:8px;background:rgba(255,255,255,.14);position:relative;overflow:hidden}
+.pvsk i:nth-child(1){width:42%;height:12px}.pvsk i:nth-child(2){width:78%;height:34px}.pvsk i:nth-child(3){width:64%;height:34px}.pvsk i:nth-child(4){width:50%;height:44px;border-radius:999px;background:rgba(228,20,27,.55);margin-top:8px}
+.pvsk i:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent);transform:translateX(-100%);animation:shim 1.3s infinite}
+@keyframes shim{to{transform:translateX(100%)}}
+.frame iframe#wsPrev{opacity:0;transition:opacity .45s var(--ez)}
+.frame.ready iframe#wsPrev{opacity:1}
+.frame.ready .pvsk{opacity:0}

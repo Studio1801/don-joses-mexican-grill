@@ -26,6 +26,15 @@ document.addEventListener('pointerleave',release,{passive:true});
 function countUp(root){if(RM())return;root.querySelectorAll('.stat b').forEach(b=>{const raw=b.textContent.trim(),m=/^(\$?)([\d,]+)(\s*min)?$/.exec(raw);if(!m)return;const to=+m[2].replace(/,/g,'');if(!to||to>99999)return;
   const t0=performance.now(),d=Math.min(900,420+to*6),fmt=v=>m[1]+(m[1]?Math.round(v).toLocaleString():Math.round(v))+(m[3]||'');
   const step=n=>{const p=Math.min(1,(n-t0)/d),e=1-Math.pow(1-p,3);b.textContent=fmt(to*e);if(p<1)requestAnimationFrame(step);else b.textContent=raw};b.textContent=fmt(0);requestAnimationFrame(step)})}
+/* live preview loads after the tab has finished animating in, behind a skeleton */
+function pvLoad(delay){const f=document.querySelector('#wsPrev[data-src]');if(!f)return;const go=()=>{if(!f.isConnected||!f.dataset.src)return;const fr=f.closest('.frame');f.addEventListener('load',()=>{fr&&fr.classList.add('ready')},{once:true});f.src=f.dataset.src;f.removeAttribute('data-src')};
+  if(!delay){go();return}setTimeout(()=>{(window.requestIdleCallback||((cb)=>setTimeout(cb,0)))(go,{timeout:400})},delay)}
+/* warm the browser up once while the owner panel is idle, so the first Website visit is smooth */
+function pvWarm(){if(view!=='owner'||EMB()||MV.warm)return;MV.warm=1;try{webHTML()}catch(e){}
+  const f=document.createElement('iframe');f.src='index.html#preview';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-9999px;top:0;width:390px;height:700px;opacity:0;pointer-events:none';
+  f.addEventListener('load',()=>setTimeout(()=>f.remove(),1500),{once:true});document.body.appendChild(f)}
+if(view==='owner')setTimeout(()=>{(window.requestIdleCallback||((cb)=>setTimeout(cb,0)))(pvWarm,{timeout:3000})},1800);
 const _roMv=renderOwner;
 window.renderOwner=renderOwner=function(){_roMv.apply(this,arguments);if(view!=='owner')return;const m=document.getElementById('omain');if(!m)return;
+  const changed=MV.lastTab!==null&&MV.lastTab!==oTab;pvLoad(changed&&!RM()?760:0);
   if(MV.lastTab!==oTab){const first=MV.lastTab!==null;MV.lastTab=oTab;if(first&&!RM()){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(MV.et);MV.et=setTimeout(()=>m.classList.remove('enter'),1100);countUp(m)}}};
