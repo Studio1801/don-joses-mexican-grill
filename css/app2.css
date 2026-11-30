@@ -366,3 +366,8 @@ body.jobs-on .jhero{padding-top:210px}
 .spe .f{flex-wrap:wrap;justify-content:flex-start;gap:6px 18px}
 .spe .f .sw{flex:0 0 auto;min-height:40px}
 .spe .f .ic{margin-left:auto}
+
+/* live preview: keep the phone centred in its column */
+.pvwrap{width:100%;box-sizing:border-box}
+.pvwrap .frame{margin-left:auto;margin-right:auto}
+.wsprev{min-width:0}
