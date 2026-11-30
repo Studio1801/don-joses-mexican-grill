@@ -9,8 +9,10 @@ window.renderCart=function(){
   let h='<div class="dh"><div class="dht">'+(C.step==='details'&&!C.placed&&C.lines.length?'<button class="dback" id="cBack" aria-label="Back to your order">&#8249;</button>':'')+'<h3 class="wide">Pickup order</h3></div><button class="dx" id="cartX" aria-label="Close">&times;</button></div>';
   const o=C.placed?S.orders.find(x=>x.id===C.placed):null;
   if(o){const si=o.status==='done'?3:STEPS.findIndex(x=>x[0]===o.status);const t=totals(o.items),em=S.emails.find(e=>e.ref===o.id&&e.kind==='order_rec');
-    h+='<div class="dbody" id="cbody">'+stepBar(2)+'<div class="tbig"><span class="oklbl">Order number</span><div class="no">#'+o.no+'</div><h4>'+(o.status==='ready'?'Your order is ready!':o.status==='done'?'Picked up. ¡Buen provecho!':o.status==='cooking'?'We\'re cooking it now':'Order received')+'</h4><p>'+esc(o.when.startsWith('ASAP')?'Ready in about 20 minutes':o.when)+'</p></div>'+
-    '<div class="tsteps">'+STEPS.map((x,k)=>'<div class="'+(k<=si?'on':'')+'"><i></i>'+x[1]+'</div>').join('')+'</div>'+
+    const cx=o.status==='cancelled',due=dueOf(o);
+    const sub=cx?'Sorry about that. Call us at '+REST.phone+' and we\'ll sort it out.':o.status==='ready'?'It\'s waiting for you at the counter.':o.status==='done'?'Thanks for ordering with us.':(isSched(o)?'Ready for pickup '+esc(o.when.replace(/^Today at /,'today at ')):'Ready around <b>'+clk(due)+'</b>, in about '+Math.max(1,Math.round((due-Date.now())/6e4))+' min');
+    h+='<div class="dbody" id="cbody">'+stepBar(2)+'<div class="tbig'+(cx?' cx':'')+'"><span class="oklbl">Order number</span><div class="no">#'+o.no+'</div><h4>'+(cx?'This order was cancelled':o.status==='ready'?'Your order is ready!':o.status==='done'?'Picked up. ¡Buen provecho!':o.status==='cooking'?'We\'re cooking it now':'Order received')+'</h4><p>'+sub+'</p></div>'+
+    (cx?'':'<div class="tsteps">'+STEPS.map((x,k)=>'<div class="'+(k<=si?'on':'')+'"><i></i>'+x[1]+'</div>').join('')+'</div>')+
     (em?'<button class="rcpt" data-mailv="'+em.id+'"><span class="mi">'+mailIcon+'</span><span><b>Receipt sent to '+esc(o.email)+'</b><small>Tap to see the email</small></span><span class="ar">&#8250;</span></button>':'')+
     '<div class="pinfo"><div><small>Pick up at</small><b>2006 S Parsons Ave</b><span>Seffner, FL 33584</span></div><a class="btn btn-g" href="'+REST.maps+'" target="_blank" rel="noopener">Directions</a></div>'+
     o.items.map(l=>lineHTML(l,false)).join('')+totHTML(t,'Total, pay at pickup')+'<p class="callchg">Need to change something? Call <a href="tel:'+REST.tel+'">'+REST.phone+'</a></p></div><div class="dfoot"><button class="btn btn-g" id="cNew" style="width:100%">Start a new order</button></div>';
@@ -19,7 +21,7 @@ window.renderCart=function(){
   const t=totals(C.lines);
   if(C.step!=='details'){
     const up=upsellItems();
-    h+='<div class="dbody" id="cbody">'+stepBar(0)+(S.accepting?'':'<div class="paused">We\'re not taking online orders right now. Call us at '+REST.phone+'.</div>')+
+    h+='<div class="dbody" id="cbody">'+stepBar(0)+(S.accepting?'':'<div class="paused">'+pausedMsg()+'</div>')+
     C.lines.map(l=>lineHTML(l,true)).join('')+
     '<button class="addmore" id="cBrowse"><span>+</span>Add more from the menu</button>'+
     (up.length?'<div class="ups"><p>Goes great with</p><div class="upr">'+up.map(i=>'<button data-up="'+i.id+'"><b>'+esc(i.name)+'</b><small>'+esc(priceLabel(i))+'</small><i>+</i></button>').join('')+'</div></div>':'')+
@@ -28,7 +30,7 @@ window.renderCart=function(){
   const sl=slots(),later=sl.filter(x=>!x.startsWith('ASAP')),canNow=sl.some(x=>x.startsWith('ASAP'));
   if(!canNow)C.mode='later';if(C.mode==='later'&&!later.includes(C.when))C.when=later[0]||sl[0];
   h+='<div class="dbody" id="cbody">'+stepBar(1)+
-  '<label class="fl">When do you want it?</label><div class="wseg">'+(canNow?'<button class="'+(C.mode==='asap'?'on':'')+'" data-cmode="asap"><b>As soon as possible</b><small>About 20 minutes</small></button>':'<button disabled><b>As soon as possible</b><small>We\'re closed right now</small></button>')+'<button class="'+(C.mode==='later'?'on':'')+'" data-cmode="later"><b>Schedule it</b><small>Pick a time</small></button></div>'+
+  '<label class="fl">When do you want it?</label><div class="wseg">'+(canNow?'<button class="'+(C.mode==='asap'?'on':'')+'" data-cmode="asap"><b>As soon as possible</b><small>About '+prepMin()+' minutes</small></button>':'<button disabled><b>As soon as possible</b><small>We\'re closed right now</small></button>')+'<button class="'+(C.mode==='later'?'on':'')+'" data-cmode="later"><b>Schedule it</b><small>Pick a time</small></button></div>'+
   (C.mode==='later'?'<select id="cWhen" aria-label="Pickup time" style="margin-top:10px">'+later.map(x=>'<option'+(x===C.when?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'')+
   '<label class="fl" for="cName">Your details</label><input id="cName" autocomplete="name" placeholder="Full name" value="'+esc(C.name)+'">'+
   '<div class="two" style="margin-top:10px"><input id="cPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone" value="'+esc(C.phone)+'"><input id="cEmail" type="email" autocomplete="email" placeholder="Email for your receipt" value="'+esc(C.email)+'"></div>'+
@@ -47,10 +49,10 @@ window.placeOrder=function(){readCart();const e=document.getElementById('cErr'),
   if(C.name.length<2)return bad('Add your name for the order.','cName');
   if(C.phone.replace(/\D/g,'').length<10)return bad('Add a phone number in case we need to reach you.','cPhone');
   if(!/^\S+@\S+\.\S+$/.test(C.email))return bad('Add your email so we can send your receipt.','cEmail');
-  if(!S.accepting)return bad('Online orders are paused right now.');
+  if(!S.accepting)return bad(pausedMsg());
   const sl=slots();const when=C.mode==='asap'?(sl.find(x=>x.startsWith('ASAP'))||sl[0]):C.when;
   const no=Math.max(100,...S.orders.map(o=>o.no))+1;
-  const o={id:uid(),no,name:C.name,phone:C.phone,email:C.email,note:C.note,utensils:C.utensils,sms:C.sms,when,items:C.lines.map(({name,opt,ch,note,qty,price})=>({name,opt,ch,note,qty,price})),status:'new',created:Date.now(),log:[{t:Date.now(),w:'Placed on the website'}]};
+  const o={id:uid(),no,name:C.name,phone:C.phone,email:C.email,note:C.note,utensils:C.utensils,sms:C.sms,when,items:C.lines.map(({name,opt,ch,note,qty,price})=>({name,opt,ch,note,qty,price})),status:'new',created:Date.now(),prep:prepMin(),log:[{t:Date.now(),w:'Placed on the website'}]};o.due=dueOf(o);
   S.orders.push(o);sendMail('order_rec',o.email,o,o.id);C.placed=o.id;C.lines=[];C.step='cart';C.note='';saveCart();save();
   VT(()=>{renderCart()},'dfwd');renderFab();setTimeout(()=>confetti(document.getElementById('cbody')),60)};
 /* drawer interactions (capture, so they run before the older handler) */
