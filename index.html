@@ -338,6 +338,12 @@ h3{margin:0;line-height:1.2}
 .ch.on{border-color:var(--red);background:#fff4f3}
 .ch.on .ic2{background:var(--red)}.ch.on .ic2 svg{stroke:#fff}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .occmore{background:none;border-style:dashed}
+.fl .fopt{font-weight:600;color:var(--soft);font-size:13px}
+.smsok{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.035);font-size:13px;line-height:1.45;color:var(--soft);cursor:pointer}
+.smsok input{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;accent-color:var(--red)}
+.smsok b{color:var(--ink);font-weight:700;display:block;font-size:14px;margin-bottom:2px}
+.smsok a{color:inherit;text-decoration:underline}
 .chips button{min-height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:700}
 .chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
 .dates{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
@@ -1014,7 +1020,7 @@ body.site-on{padding-bottom:76px}
         <h2 class="disp">Parties at Don Jose's</h2>
         <p class="lede">Birthdays, office parties, holiday parties and showers. Send your request any time, even on our busiest night, and it goes straight onto our party calendar.</p>
         <ul class="points">
-          <li id="ptMM">Your party here, for 10 to 200 guests</li>
+          <li id="ptMM">Your party here, for 6 to 74 guests</li>
           <li>Pick a party menu, priced per person</li>
           <li>We call you to confirm every detail</li>
         </ul>
@@ -1289,12 +1295,13 @@ function seed(){
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 function defSite(){return {
-  popup:{on:true,kick:'¡Hola!',title:'Holiday parties are booking up',msg:"Celebrate with us this December. Groups of 10 to 200, with taco bars, fajitas and more.",btn:'Book a party',act:'parties',img:'taco-platter'},
+  popup:{on:true,kick:'¡Hola!',title:'Holiday parties are booking up',msg:"Celebrate with us this December. Groups of 6 to 74, with taco bars, fajitas and more.",btn:'Book a party',act:'parties',img:'taco-platter'},
   hero:{kick:"Bienvenidos a Don Jose's",title:'Authentic Mexican\n& Tex-Mex',sub:'Breakfast, lunch and dinner on Parsons Ave in Seffner, every day from 7 AM.',btn:'Book a party'},
   bar:{on:false,text:'Now booking holiday parties for December. Call (813) 661-4390.'},
-  form:{min:10,max:200,notice:1,start:'07:00',end:'20:00',emailReq:false,notesReq:false,occ:['Birthday','Holiday party','Office or corporate','Wedding or shower','Graduation','Other']}}}
+  form:{min:6,max:74,notice:1,start:'07:00',end:'20:00',emailReq:true,notesReq:false,occ:['Birthday','Holiday Party','Business/Office/Corporate Function','Baby Shower','Bridal Shower','Graduation','Quinceañera','Anniversary','Family Reunion','Retirement','Rehearsal Dinner','Wedding','Bachelor Party','Bachelorette Party','Bar Mitzvah','Bat Mitzvah','Repast/Memorial Service Reception']},v:2}}
 if(!S||!S.secs){S=seed();persist()}
 if(!S.site){S.site=defSite();persist()}
+if(S.site.v!==2){const d=defSite();S.site.form=Object.assign(S.site.form||{},{min:6,max:74,emailReq:true,occ:d.form.occ});if(S.site.popup&&/10 to 200/.test(S.site.popup.msg))S.site.popup.msg=d.popup.msg;S.site.v=2;persist()}
 let undoStack=[];
 let bc=null;try{bc=new BroadcastChannel('donjose2')}catch(e){}
 const EMB=()=>['phone','ownerframe','preview'].includes(location.hash.slice(1));
@@ -1485,7 +1492,7 @@ function renderFab(){
 }
 /* party wizard */
 let W,lastEst=0;
-function resetW(){const f=S.site.form;W={step:1,kind:'restaurant',occ:'',date:'',time:'18:00',guests:Math.min(f.max,Math.max(f.min,20)),pkg:'taco',name:'',phone:'',email:'',notes:'',err:'',done:null}}
+function resetW(){const f=S.site.form;W={step:1,kind:'restaurant',occ:'',date:'',time:'18:00',guests:Math.min(f.max,Math.max(f.min,20)),pkg:'taco',name:'',phone:'',email:'',notes:'',company:'',dur:'',budget:'',heard:'',sms:false,moreOcc:false,err:'',done:null}}
 resetW();
 function times(){const f=S.site.form,[sh,sm]=f.start.split(':').map(Number),[eh,em]=f.end.split(':').map(Number),o=[];for(let m=sh*60+sm;m<=eh*60+em;m+=30)o.push(pad(m/60|0)+':'+pad(m%60));return o}
 const PERSON='<svg viewBox="0 0 14 18"><circle cx="7" cy="4" r="3.4"/><path d="M1 18v-4.5A5 5 0 0 1 6 8.5h2a5 5 0 0 1 5 5V18z"/></svg>';
@@ -1503,20 +1510,25 @@ function renderWizard(){
   if(s===1){
     const f=S.site.form,ds=[];for(let i=f.notice;i<f.notice+21;i++)ds.push(addD(t,i));if(!times().includes(W.time))W.time=times()[Math.min(times().length-1,Math.floor(times().length*.7))];
     h+='<h3 class="disp">What are we celebrating?</h3>'+
-    '<label class="fl">Occasion</label><div class="chips">'+S.site.form.occ.map(o=>'<button class="'+(W.occ===o?'on':'')+'" data-occ="'+esc(o)+'">'+esc(o)+'</button>').join('')+'</div>'+
+    '<label class="fl">Occasion</label><div class="chips">'+(()=>{const all=S.site.form.occ,sel=all.indexOf(W.occ),n=(W.moreOcc||all.length<=9)?all.length:Math.max(8,sel+1);return all.slice(0,n).map(o=>'<button class="'+(W.occ===o?'on':'')+'" data-occ="'+esc(o)+'">'+esc(o)+'</button>').join('')+(n<all.length?'<button class="occmore" id="wMoreOcc">+ '+(all.length-n)+' more</button>':'')})()+'</div>'+
     '<label class="fl">Pick a date</label><div class="dates" id="dates">'+ds.map(d=>{const v=iso(d);return '<button class="'+(W.date===v?'on':'')+'" data-date="'+v+'"><small>'+d.toLocaleDateString('en-US',{weekday:'short'})+'</small><b>'+d.getDate()+'</b><small>'+d.toLocaleDateString('en-US',{month:'short'})+'</small></button>'}).join('')+'</div>'+
-    '<div class="two" style="margin-top:12px"><div><label class="fl" for="wDate" style="margin-top:6px">Or another date</label><input type="date" id="wDate" min="'+iso(addD(t,f.notice))+'" value="'+esc(W.date)+'"></div><div><label class="fl" for="wTime" style="margin-top:6px">Time</label><select id="wTime">'+times().map(x=>'<option value="'+x+'"'+(x===W.time?' selected':'')+'>'+fmtT(x)+'</option>').join('')+'</select></div></div>';
+    '<div class="two" style="margin-top:12px"><div><label class="fl" for="wDate" style="margin-top:6px">Or another date</label><input type="date" id="wDate" min="'+iso(addD(t,f.notice))+'" value="'+esc(W.date)+'"></div><div><label class="fl" for="wTime" style="margin-top:6px">Time</label><select id="wTime">'+times().map(x=>'<option value="'+x+'"'+(x===W.time?' selected':'')+'>'+fmtT(x)+'</option>').join('')+'</select></div></div>'+
+    '<label class="fl" for="wDur">How long? <span class="fopt">(optional)</span></label><select id="wDur">'+[['','Not sure yet'],['1','About 1 hour'],['2','About 2 hours'],['3','About 3 hours'],['4','4 hours or more']].map(([k,l])=>'<option value="'+k+'"'+(W.dur===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   }else if(s===2){
     h+='<h3 class="disp">How many and what food?</h3>'+
     '<label class="fl" for="wR">Guests</label><div class="gbig"><span class="gnum" id="gnum">'+W.guests+'</span><div class="gctl"><button data-g="-5" aria-label="5 fewer guests">&minus;</button><button data-g="5" aria-label="5 more guests">+</button></div><span class="stepl">'+S.site.form.min+' to '+S.site.form.max+' guests</span></div>'+
     '<input type="range" id="wR" min="'+S.site.form.min+'" max="'+S.site.form.max+'" step="1" value="'+W.guests+'" style="--p:'+gp()+'%" aria-label="Number of guests"><div class="people" id="ppl" aria-hidden="true">'+people()+'</div>'+
     '<label class="fl">Package</label><div class="pk">'+PKGS.map(k=>'<button class="'+(W.pkg===k.id?'on':'')+'" data-pkg="'+k.id+'"><img src="'+img(k.img)+'" alt=""><span><b>'+esc(k.name)+'</b><small>$'+k.price+' per guest</small></span></button>').join('')+'</div>'+
-    '<p class="stepl" style="margin:12px 0 0">'+esc(p.desc)+'</p>';
+    '<p class="stepl" style="margin:12px 0 0">'+esc(p.desc)+'</p>'+
+    '<label class="fl" for="wBudget">Budget per person <span class="fopt">(optional)</span></label><select id="wBudget">'+[['','Go with the package price'],['Under $15','Under $15'],['$15 to $25','$15 to $25'],['$25 to $40','$25 to $40'],['$40+','$40 or more']].map(([k,l])=>'<option value="'+k+'"'+(W.budget===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   }else{
+    const op=r=>r?'':' <span class="fopt">(optional)</span>';
     h+='<h3 class="disp">Who should we call?</h3>'+
-    '<div class="two"><div><label class="fl" for="wName">Your name</label><input id="wName" autocomplete="name" value="'+esc(W.name)+'"></div><div><label class="fl" for="wPhone">Phone</label><input id="wPhone" type="tel" autocomplete="tel" inputmode="tel" value="'+esc(W.phone)+'"></div></div>'+
-    '<label class="fl" for="wEmail">Email'+(S.site.form.emailReq?'':' (optional)')+'</label><input id="wEmail" type="email" autocomplete="email" value="'+esc(W.email)+'">'+
-    '<label class="fl" for="wNotes">Anything we should know?'+(S.site.form.notesReq?'':' (optional)')+'</label><textarea id="wNotes" placeholder="Allergies, a cake, red or green sauce...">'+esc(W.notes)+'</textarea>';
+    '<div class="two"><div><label class="fl" for="wName">Full name</label><input id="wName" autocomplete="name" placeholder="e.g. Nina Simone" value="'+esc(W.name)+'"></div><div><label class="fl" for="wPhone">Phone</label><input id="wPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="(813) 555-0123" value="'+esc(W.phone)+'"></div></div>'+
+    '<div class="two"><div><label class="fl" for="wEmail">Email'+op(S.site.form.emailReq)+'</label><input id="wEmail" type="email" autocomplete="email" placeholder="you@email.com" value="'+esc(W.email)+'"></div><div><label class="fl" for="wCompany">Company'+op(false)+'</label><input id="wCompany" autocomplete="organization" placeholder="For office parties" value="'+esc(W.company)+'"></div></div>'+
+    '<label class="fl" for="wNotes">Description or requests'+op(S.site.form.notesReq)+'</label><textarea id="wNotes" placeholder="Allergies, a cake, a private area, red or green sauce...">'+esc(W.notes)+'</textarea>'+
+    '<label class="fl" for="wHeard">How did you hear about us?'+op(false)+'</label><select id="wHeard">'+['','Search engine','Social media','Email newsletter','Word of mouth',"I'm an existing customer",'Other'].map(k=>'<option value="'+esc(k)+'"'+(W.heard===k?' selected':'')+'>'+(k||'Please select one')+'</option>').join('')+'</select>'+
+    '<label class="smsok"><input type="checkbox" id="wSms"'+(W.sms?' checked':'')+'><span><b>Text me specials, events and offers from Don Jose\'s Mexican Grill.</b> Not required to book. Message and data rates may apply. Message frequency varies. Reply STOP to cancel, HELP for help. <a href="#" onclick="return false">Privacy Policy</a> · <a href="#" onclick="return false">Terms</a></span></label>';
   }
   const est=W.guests*p.price;
   h+='<div class="err" id="wErr">'+esc(W.err)+'</div><div class="fbar"><div class="est"><small>Estimated total</small><b id="estN">'+money0(lastEst||est)+'</b><span id="estT">'+estText()+'</span></div><div class="bt">'+(s>1?'<button class="btn btn-g" id="wBack">Back</button>':'')+'<button class="btn btn-r" id="wNext">'+(s<3?'Next':'Send request')+ARW+'</button></div></div>';
@@ -1529,20 +1541,21 @@ function gp(){const f=S.site.form;return f.max>f.min?(W.guests-f.min)/(f.max-f.m
 function updGuests(){const p=pkg(W.pkg);const g=document.getElementById('gnum');if(g)g.textContent=W.guests;const r=document.getElementById('wR');if(r){r.value=W.guests;r.style.setProperty('--p',gp()+'%')}const pp=document.getElementById('ppl');if(pp)pp.innerHTML=people();const et=document.getElementById('estT');if(et)et.textContent=estText();tweenEst(W.guests*p.price)}
 function readW(){const v=id=>{const e=document.getElementById(id);return e?e.value:null};
   if(W.step===1){const d=v('wDate');if(d!==null)W.date=d||W.date;W.time=v('wTime')??W.time}
-  if(W.step===3&&document.getElementById('wName')){W.name=v('wName').trim();W.phone=v('wPhone').trim();W.email=v('wEmail').trim();W.notes=v('wNotes').trim()}}
+  if(W.step===3&&document.getElementById('wName')){W.name=v('wName').trim();W.phone=v('wPhone').trim();W.email=v('wEmail').trim();W.notes=v('wNotes').trim();W.company=v('wCompany').trim();W.heard=v('wHeard');W.sms=document.getElementById('wSms').checked}
+  if(W.step===1&&document.getElementById('wDur'))W.dur=v('wDur');if(W.step===2&&document.getElementById('wBudget'))W.budget=v('wBudget')}
 function nextW(){readW();W.err='';
   if(W.step===1){if(!W.occ)W.err='Pick an occasion.';else if(!W.date)W.err='Pick a date.';else if(W.date<iso(addD(today(),S.site.form.notice)))W.err=S.site.form.notice?'Please book at least '+S.site.form.notice+' day'+(S.site.form.notice>1?'s':'')+' ahead.':'Pick a date from today on.'}
   if(W.step===2){const f=S.site.form;if(!(W.guests>=f.min&&W.guests<=f.max))W.err='Parties are '+f.min+' to '+f.max+' guests. For anything else, give us a call.'}
   if(W.step===3){if(W.name.length<2)W.err='Add your name.';else if(W.phone.replace(/\D/g,'').length<10)W.err='Add a phone number so we can confirm.';else if(S.site.form.emailReq&&!/^\S+@\S+\.\S+$/.test(W.email))W.err='Add your email address.';else if(S.site.form.notesReq&&W.notes.length<2)W.err='Tell us a little about your party.'}
   if(W.err){renderWizard();return}
   if(W.step<3){W.step++;renderWizard();scrollCard();return}
-  const b={id:uid(),kind:W.kind,occ:W.occ,date:W.date,time:W.time,guests:W.guests,pkg:W.pkg,name:W.name,phone:W.phone,email:W.email,notes:W.notes,status:'new',created:Date.now()};
+  const b={id:uid(),kind:W.kind,occ:W.occ,date:W.date,time:W.time,guests:W.guests,pkg:W.pkg,name:W.name,phone:W.phone,email:W.email,notes:W.notes,company:W.company,dur:W.dur,budget:W.budget,heard:W.heard,sms:W.sms,status:'new',created:Date.now()};
   S.bookings.push(b);W.done=b;save();
   setTimeout(()=>{scrollCard();confetti()},40);
 }
 function scrollCard(){const el=document.getElementById('wizard');const top=el.getBoundingClientRect().top;if(top<70||top>innerHeight*.5)window.scrollTo(0,top+scrollY-90)}
 function confetti(el){if(RM())return;el=el||document.getElementById('wizard');const cols=['#E4141B','#FFB81C','#14A3A0','#EC4F8A','#2F9E44'];for(let i=0;i<90;i++){const c=document.createElement('i');c.className='conf';c.style.background=cols[i%5];c.style.setProperty('--dx',(Math.random()*560-280)+'px');c.style.setProperty('--dy',(-Math.random()*260-60)+'px');c.style.setProperty('--r',(Math.random()*720-360)+'deg');c.style.animationDelay=(Math.random()*.15)+'s';el.appendChild(c);setTimeout(()=>c.remove(),2200)}}
-function gcal(b,cust){const p=pkg(b.pkg),[h,m]=b.time.split(':').map(Number),st=parseD(b.date);st.setHours(h,m);const en=new Date(st.getTime()+2*36e5);
+function gcal(b,cust){const p=pkg(b.pkg),[h,m]=b.time.split(':').map(Number),st=parseD(b.date);st.setHours(h,m);const en=new Date(st.getTime()+(Number(b.dur)||2)*36e5);
   const f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
   const text=cust?"Party at Don Jose's: "+b.occ:'Party: '+b.occ+' for '+b.guests+' ('+b.name+')';
   const det=b.guests+' guests, '+p.name+(b.kind==='catering'?', catering to go':'');
@@ -1593,11 +1606,11 @@ const GMCP={callTool:async(srv,tool,i)=>{const tz=Intl.DateTimeFormat().resolved
 if(GCLIENT&&!(window.claude&&window.claude.use)){MCP=GMCP;mcpReady=true;if(G.on)G.link=false;setTimeout(()=>{if(G.on)gSync({quiet:true})},1500)}
 setTimeout(()=>{if(!mcpReady){mcpReady=true;if(view==='owner')renderOwner()}},11000);
 function findId(o){if(!o||typeof o!=='object')return null;if(typeof o.id==='string'&&o.id)return o.id;if(typeof o.eventId==='string')return o.eventId;for(const k in o){const r=findId(o[k]);if(r)return r}return null}
-function gEvt(b){const p=pkg(b.pkg),[h,m]=b.time.split(':').map(Number),st=parseD(b.date);st.setHours(h,m);const en=new Date(st.getTime()+2*36e5);
+function gEvt(b){const p=pkg(b.pkg),[h,m]=b.time.split(':').map(Number),st=parseD(b.date);st.setHours(h,m);const en=new Date(st.getTime()+(Number(b.dur)||2)*36e5);
   const f=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';
   const tag=b.status==='confirmed'?'Party':'Party request';
   return {summary:tag+': '+b.occ+' for '+b.guests+' ('+b.name+')',startTime:f(st),endTime:f(en),location:"Don Jose's Mexican Grill, 2006 S Parsons Ave, Seffner, FL 33584",
-    description:'Status: '+(b.status==='confirmed'?'Confirmed':'New request, not confirmed yet')+'\nGuests: '+b.guests+'\nParty menu: '+p.name+' ($'+p.price+' per guest, about $'+(b.guests*p.price)+')\nContact: '+b.name+', '+b.phone+(b.email?', '+b.email:'')+(b.notes?'\nNotes: '+b.notes:'')+'\n\nAdded from the Don Jose\'s party calendar.',
+    description:'Status: '+(b.status==='confirmed'?'Confirmed':'New request, not confirmed yet')+'\nGuests: '+b.guests+'\nParty menu: '+p.name+' ($'+p.price+' per guest, about $'+(b.guests*p.price)+')\nContact: '+b.name+', '+b.phone+(b.email?', '+b.email:'')+(b.company?'\nCompany: '+b.company:'')+(b.notes?'\nRequests: '+b.notes:'')+'\n\nAdded from the Don Jose\'s party calendar.',
     colorId:b.status==='confirmed'?'10':'6',notificationLevel:'NONE'}}
 const gSig=b=>[b.date,b.time,b.guests,b.status,b.pkg,b.name].join('|');
 let gBusy=false,gAgain=false;
@@ -1646,7 +1659,7 @@ function attCard(b){const d=parseD(b.date),p=pkg(b.pkg);return '<div class="att'
 function aCard(b){const p=pkg(b.pkg);return '<button class="acard '+b.status+(popIds.has(b.id)?' pop':'')+'" data-bk="'+b.id+'"><span class="r1"><span class="tm">'+fmtT(b.time)+'</span><span class="st '+b.status+'">'+stLbl(b.status)+'</span></span><b class="nm">'+esc(b.name)+'</b><span>'+esc(b.occ)+', '+b.guests+' guests</span><span>'+esc(p.name)+', '+money0(b.guests*p.price)+' est.</span></button>'}
 function detailHTML(sel){const p=pkg(sel.pkg);
   return '<div class="det"><button class="back" id="detBack">&#8249; Back to '+esc(dayLabel(sel.date))+'</button><div><span class="st '+sel.status+'">'+(sel.status==='new'?'New request':stLbl(sel.status))+'</span></div><h3 class="disp">'+esc(sel.name)+'</h3><span class="stepl">'+esc(sel.occ)+', party at the restaurant</span>'+
-  '<dl><dt>When</dt><dd>'+fmtD(sel.date)+' at '+fmtT(sel.time)+'</dd><dt>Guests</dt><dd>'+sel.guests+'</dd><dt>Package</dt><dd>'+esc(p.name)+'</dd><dt>Estimate</dt><dd>'+money(sel.guests*p.price)+'</dd><dt>Phone</dt><dd><a href="tel:'+esc(sel.phone.replace(/[^\d+]/g,''))+'">'+esc(sel.phone)+'</a></dd>'+(sel.email?'<dt>Email</dt><dd>'+esc(sel.email)+'</dd>':'')+(sel.notes?'<dt>Notes</dt><dd>'+esc(sel.notes)+'</dd>':'')+'</dl>'+
+  '<dl><dt>When</dt><dd>'+fmtD(sel.date)+' at '+fmtT(sel.time)+'</dd><dt>Guests</dt><dd>'+sel.guests+'</dd><dt>Package</dt><dd>'+esc(p.name)+'</dd><dt>Estimate</dt><dd>'+money(sel.guests*p.price)+'</dd><dt>Phone</dt><dd><a href="tel:'+esc(sel.phone.replace(/[^\d+]/g,''))+'">'+esc(sel.phone)+'</a></dd>'+(sel.email?'<dt>Email</dt><dd>'+esc(sel.email)+'</dd>':'')+(sel.company?'<dt>Company</dt><dd>'+esc(sel.company)+'</dd>':'')+(sel.dur?'<dt>Length</dt><dd>'+(sel.dur==='4'?'4+ hours':sel.dur+' hour'+(sel.dur==='1'?'':'s'))+'</dd>':'')+(sel.budget?'<dt>Budget</dt><dd>'+esc(sel.budget)+' per person</dd>':'')+(sel.notes?'<dt>Requests</dt><dd>'+esc(sel.notes)+'</dd>':'')+(sel.heard?'<dt>Found us</dt><dd>'+esc(sel.heard)+'</dd>':'')+'<dt>Texts</dt><dd>'+(sel.sms?'OK to text offers':'No marketing texts')+'</dd></dl>'+
   '<div class="acts">'+(sel.status!=='confirmed'?'<button class="btn btn-p" data-stat="confirmed">Confirm</button>':'<button class="btn btn-g" data-stat="new">Mark as new</button>')+(sel.status!=='declined'?'<button class="btn btn-g" data-stat="declined">Decline</button>':'<button class="btn btn-g" data-stat="new">Restore</button>')+'</div>'+
   (G.map[sel.id]?'<p class="gon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>On your Google Calendar</p>':(G.on&&sel.status!=='declined'?'<button class="btn btn-g" data-gone="'+sel.id+'" style="margin-top:12px;width:100%">Add to my Google Calendar</button>':'<a class="gcal" target="_blank" rel="noopener" href="'+gcal(sel)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Open in Google Calendar</a>'))+'</div>'}
 function partiesHTML(nNew){
@@ -1841,6 +1854,7 @@ document.addEventListener('click',e=>{
   if(t.id==='wNext'){nextW();return}
   if(t.id==='wBack'){readW();W.err='';W.step--;renderWizard();scrollCard();return}
   if(t.id==='wAgain'){resetW();renderWizard();return}
+  if(t.id==='wMoreOcc'){readW();W.moreOcc=true;renderWizard();return}
   if(d.tab){oTab=d.tab;selId=null;renderOwner();window.scrollTo(0,0);return}
   if(d.bk){const b=S.bookings.find(x=>x.id===d.bk);selId=d.bk;oTab='parties';if(b){selDay=b.date;const bd=parseD(b.date);if(calMonth&&(bd.getMonth()!==calMonth.getMonth()||bd.getFullYear()!==calMonth.getFullYear())&&calView==='month'){}}renderOwner();toSide();return}
   if(t.id==='detBack'){selId=null;renderOwner();return}
