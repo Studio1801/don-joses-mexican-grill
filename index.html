@@ -956,7 +956,72 @@ body.site-on{padding-bottom:76px}
 .hrow b{grid-column:1/-1}
 .card:before,.card:after{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+@media (max-width:900px){.wsnav{border-radius:18px;flex-wrap:nowrap;overflow-x:auto;padding:8px;top:130px;scrollbar-width:none}.wsnav::-webkit-scrollbar{display:none}.wsnav .wsst{display:none}.wsnav .chip{flex:none}}
+/* ===== motion system ===== */
+:root{--ez:cubic-bezier(.2,.8,.2,1);--ez-out:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.45,.64,1)}
+button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid rgba(228,20,27,.5);outline-offset:3px;border-radius:inherit}
+.btn{transition:transform .35s var(--spring),background-color .25s var(--ez),color .25s var(--ez),box-shadow .35s var(--ez),opacity .25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 26px -14px rgba(0,0,0,.45)}
+.btn:active{transform:translateY(0) scale(.96);transition-duration:.08s}
+:where(.chips button,.seg button,.wsnav .chip,.dates button,.gctl button,.mqty button,.pkb,.nav3 button,.mtabs2 button,.pk>button,.pkpic,.ev2,.acard,.wcard,.way,.side button,.att .btn,#fab,.qty button,.occs button,.gsync .btn,.cfg button,.tabs button){transition:transform .3s var(--spring),background-color .22s var(--ez),color .22s var(--ez),border-color .22s var(--ez),box-shadow .3s var(--ez),opacity .22s}
+:where(.chips button,.seg button,.wsnav .chip,.dates button,.gctl button,.mqty button,.pkb,.nav3 button,.mtabs2 button,.pk>button,.ev2,.acard,.wcard,.qty button,.occs button):active:not([disabled]){transform:scale(.94);transition-duration:.08s}
+:where(.acard,.wcard,.att,.pkc,.pk>button,.dates button):hover{box-shadow:0 14px 28px -18px rgba(0,0,0,.4)}
+:where(.pkc,.att){transition:border-color .25s var(--ez),box-shadow .3s var(--ez),transform .3s var(--spring)}
+.pkpic:active{transform:scale(.98)}
+.pkpic em{animation:badge .45s var(--spring)}
+@keyframes badge{from{transform:scale(.4);opacity:0}}
+.chips button.on,.dates button.on{animation:tap .4s var(--spring)}
+@keyframes tap{40%{transform:scale(1.06)}}
+/* sliding sidebar pill */
+
+.side .sind{position:absolute;left:0;top:0;border-radius:12px;background:var(--red);box-shadow:0 10px 20px -12px rgba(228,20,27,.8);pointer-events:none;z-index:0;transition:transform .45s var(--ez-out),width .45s var(--ez-out),height .45s var(--ez-out),opacity .2s}
+.side button{position:relative;z-index:1}
+.side.ind button.on{background:none}
+.side button.on svg{transition:transform .4s var(--spring)}
+/* toast, drawer, dialog */
+#toast{transition:transform .5s var(--spring),opacity .25s var(--ez)}
+.drawer{transition:transform .5s var(--ez-out)!important}
+.dlg{transition:transform .5s var(--ez-out),opacity .3s var(--ez)!important}
+/* page-level transitions (View Transitions API) */
+.omain{view-transition-name:omain}
+#wizard{view-transition-name:wizard}
+#panels{view-transition-name:panels}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.28s;animation-timing-function:var(--ez)}
+::view-transition-old(omain){animation:vtOut .22s var(--ez) both}
+::view-transition-new(omain){animation:vtIn .48s var(--ez-out) both}
+::view-transition-group(omain),::view-transition-group(wizard),::view-transition-group(panels){animation-duration:.45s;animation-timing-function:var(--ez-out)}
+::view-transition-old(panels){animation:fadeO .2s var(--ez) both}
+::view-transition-new(panels){animation:vtIn .5s var(--ez-out) both}
+html[data-vt=fwd]::view-transition-old(wizard){animation:slOutL .26s var(--ez) both}
+html[data-vt=fwd]::view-transition-new(wizard){animation:slInR .5s var(--ez-out) both}
+html[data-vt=back]::view-transition-old(wizard){animation:slOutR .26s var(--ez) both}
+html[data-vt=back]::view-transition-new(wizard){animation:slInL .5s var(--ez-out) both}
+html[data-vt=soft]::view-transition-old(omain){animation:fadeO .18s var(--ez) both}
+html[data-vt=soft]::view-transition-new(omain){animation:fadeI .3s var(--ez) both}
+::view-transition-old(wizard),::view-transition-new(wizard){height:100%;overflow:clip}
+@keyframes vtIn{from{opacity:0;transform:translateY(14px) scale(.995)}}
+@keyframes vtOut{to{opacity:0;transform:translateY(-6px)}}
+@keyframes fadeO{to{opacity:0}}
+@keyframes fadeI{from{opacity:0}}
+@keyframes slInR{from{opacity:0;transform:translateX(40px)}}
+@keyframes slInL{from{opacity:0;transform:translateX(-40px)}}
+@keyframes slOutL{to{opacity:0;transform:translateX(-30px)}}
+@keyframes slOutR{to{opacity:0;transform:translateX(30px)}}
+/* scroll reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ez-out),transform 1s var(--ez-out);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+/* hero entrance */
+.hero .script,.hero #heroT,.hero p,.hero .acts{animation:heroIn 1.1s var(--ez-out) both}
+.hero #heroT{animation-delay:.12s}.hero p{animation-delay:.28s}.hero .acts{animation-delay:.4s}
+@keyframes heroIn{from{opacity:0;transform:translateY(30px)}}
+.hero .script{animation-name:heroScript}
+@keyframes heroScript{from{opacity:0;transform:translateY(20px) rotate(-4deg)}to{transform:rotate(-4deg)}}
+/* owner content entrance on first paint of a tab (fallback) */
+.omain.enter>*{animation:vtIn .5s var(--ez-out) both}
+.omain.enter>*:nth-child(2){animation-delay:.04s}.omain.enter>*:nth-child(3){animation-delay:.08s}.omain.enter>*:nth-child(4){animation-delay:.12s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 </head>
 <body>
@@ -1308,6 +1373,13 @@ const bEst=b=>bMenu(b).reduce((a,x)=>a+x.q*x.p.price,0);
 const mTxt=b=>{const m=bMenu(b);return m.length===1&&m[0].q===b.guests?m[0].p.name:m.map(x=>x.q+' '+x.p.name).join(', ')};
 const img=n=>'img/'+n+'.jpg';
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let vtBusy=false;
+function VT(fn,kind){if(!document.startViewTransition||RM()||vtBusy||document.hidden){fn();return}vtBusy=true;const h=document.documentElement;if(kind)h.dataset.vt=kind;let t;try{t=document.startViewTransition(()=>{fn()})}catch(e){vtBusy=false;delete h.dataset.vt;fn();return}t.finished.finally(()=>{vtBusy=false;delete h.dataset.vt})}
+function sideInd(){const nav=document.getElementById('side');if(!nav)return;let i=nav.querySelector('.sind');if(!i){i=document.createElement('i');i.className='sind';nav.prepend(i);nav.classList.add('ind')}const b=nav.querySelector('button.on');if(!b){i.style.opacity=0;return}i.style.opacity=1;i.style.width=b.offsetWidth+'px';i.style.height=b.offsetHeight+'px';i.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)'}
+addEventListener('resize',()=>sideInd());
+let rvIO=null;
+function reveal(){if(RM()||!('IntersectionObserver' in window))return;if(!rvIO){rvIO=1;let q=0;const chk=()=>{q=0;document.querySelectorAll('.rv:not(.in)').forEach(el=>{if(el.getBoundingClientRect().top<innerHeight*.92)el.classList.add('in')})};addEventListener('scroll',()=>{if(!q){q=1;requestAnimationFrame(chk)}},{passive:true})}
+  document.querySelectorAll('section.band:not(.hero) h2.disp, section.band .fiesta, section.band .lede, section.band .points li, .way, .ptiles, .rev .wrap > *, .visit .wrap > *, .menuwrap .mtabs2, .menuwrap h2').forEach((el,k)=>{if(el.dataset.rv)return;el.dataset.rv=1;const r=el.getBoundingClientRect();if(r.top<innerHeight*.9)return;el.classList.add('rv');const sib=el.parentElement?[...el.parentElement.children].indexOf(el):0;el.style.setProperty('--d',Math.min(sib,5)*.07+'s')})}
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>';
 const PLATE='<svg viewBox="0 0 24 24"><path d="M3 13a9 9 0 0 1 18 0zM2 15h20v2H2zM11 3h2v2h-2z"/></svg>';
 const ARW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -1604,9 +1676,9 @@ function nextW(){readW();W.err='';
   if(W.step===2&&!wTot())W.err='Pick at least one party menu.';else if(W.step===2){const f=S.site.form;if(!(W.guests>=f.min&&W.guests<=f.max))W.err='Parties are '+f.min+' to '+f.max+' guests. For anything else, give us a call.'}
   if(W.step===3){if(W.name.length<2)W.err='Add your name.';else if(W.phone.replace(/\D/g,'').length<10)W.err='Add a phone number so we can confirm.';else if(S.site.form.emailReq&&!/^\S+@\S+\.\S+$/.test(W.email))W.err='Add your email address.';else if(S.site.form.notesReq&&W.notes.length<2)W.err='Tell us a little about your party.'}
   if(W.err){renderWizard();return}
-  if(W.step<3){W.step++;renderWizard();scrollCard();return}
+  if(W.step<3){VT(()=>{W.step++;renderWizard()},'fwd');scrollCard();return}
   const b={id:uid(),kind:W.kind,occ:W.occ,date:W.date,time:W.time,guests:W.guests,pkg:W.pkg,menu:Object.fromEntries(Object.entries(W.menu).filter(([k,q])=>q>0)),name:W.name,phone:W.phone,email:W.email,notes:W.notes,company:W.company,dur:W.dur,budget:W.budget,heard:W.heard,sms:W.sms,status:'new',created:Date.now()};
-  S.bookings.push(b);W.done=b;save();
+  S.bookings.push(b);W.done=b;VT(()=>{renderWizard()},'fwd');save();
   setTimeout(()=>{scrollCard();confetti()},40);
 }
 function scrollCard(){const el=document.getElementById('wizard');const top=el.getBoundingClientRect().top;if(top<70||top>innerHeight*.5)window.scrollTo(0,top+scrollY-90)}
@@ -1626,7 +1698,7 @@ function renderOwner(){
   const nNew=S.bookings.filter(b=>b.status==='new'&&b.date>=iso(today())).length;
   const nn=document.getElementById('newN');nn.textContent=nNew||'';nn.style.display=nNew?'':'none';
   const nO=S.orders.filter(o=>o.status==='new').length,no=document.getElementById('newO');no.textContent=nO||'';no.style.display=nO?'':'none';
-  document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.tab===oTab));
+  document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.tab===oTab));requestAnimationFrame(sideInd);
   const m=document.getElementById('omain');
   const pane=document.querySelector('[data-pane]');
   if(oTab==='web'&&pane&&pane.dataset.pane==='web'){document.getElementById('wsed').innerHTML=wsEditor();return}
@@ -1888,7 +1960,7 @@ document.addEventListener('click',e=>{
   if(d.go){closeSheet();closeAll();const el=document.getElementById(d.go);if(el)el.scrollIntoView({behavior:RM()?'auto':'smooth'});return}
   if(t.id==='burger'){sheet.classList.add('open');sheet.setAttribute('aria-hidden','false');t.setAttribute('aria-expanded','true');return}
   if(t.id==='sheetX'){closeSheet();return}
-  if(d.mm){mMenu=d.mm;renderMenu();return}
+  if(d.mm){if(d.mm===mMenu)return;VT(()=>{mMenu=d.mm;renderMenu()});return}
   if(d.item){openItem(d.item);return}
   if(d.spadd){const sp=S.specials.find(x=>x.id===d.spadd);if(sp){const key='sp|'+sp.id;const ex=C.lines.find(l=>l.key===key);if(ex)ex.qty++;else C.lines.push({key,id:'sp-'+sp.id,name:sp.title+' (special)',opt:'',ch:'',note:'',qty:1,price:sp.price});if(C.placed){const o=S.orders.find(x=>x.id===C.placed);if(!o||o.status==='done')C.placed=null}saveCart();renderFab();toast('Added '+sp.title,['View order',openCart])}return}
   if(d.oi){IS.opt=Number(d.oi);IS.note=(document.getElementById('dNote')||{}).value||IS.note;renderItem();return}
@@ -1918,13 +1990,13 @@ document.addEventListener('click',e=>{
   if(t.id==='pkAdd'){snap();S.site.pkgs.push({id:'m'+uid(),name:'New party menu',price:15,img:'chimis',desc:'What\'s included',on:true});save();prevMsg({djgo:'parties'});setTimeout(()=>{const r=document.querySelectorAll('.pkrow');const l=r[r.length-1];if(l){l.scrollIntoView({block:'center'});const n=l.querySelector('[data-pkf$=".name"]');if(n){n.focus();n.select()}}},60);return}
   if(d.pkup!=null){snap();const i=Number(d.pkup);if(i>0){const a=S.site.pkgs;[a[i-1],a[i]]=[a[i],a[i-1]];save();prevMsg({djgo:'parties'})}return}
   if(t.id==='wNext'){nextW();return}
-  if(t.id==='wBack'){readW();W.err='';W.step--;renderWizard();scrollCard();return}
+  if(t.id==='wBack'){readW();W.err='';VT(()=>{W.step--;renderWizard()},'back');scrollCard();return}
   if(t.id==='wAgain'){resetW();renderWizard();return}
   if(t.id==='wMoreOcc'){readW();W.moreOcc=true;renderWizard();return}
-  if(d.tab){oTab=d.tab;selId=null;renderOwner();window.scrollTo(0,0);return}
+  if(d.tab){if(d.tab===oTab)return;oTab=d.tab;document.querySelectorAll('#side button').forEach(b=>b.classList.toggle('on',b.dataset.tab===oTab));sideInd();if(innerWidth<900){const ob=document.querySelector('#side button.on');if(ob)ob.scrollIntoView({inline:'center',block:'nearest',behavior:RM()?'auto':'smooth'})}VT(()=>{selId=null;renderOwner();window.scrollTo(0,0)});return}
   if(d.bk){const b=S.bookings.find(x=>x.id===d.bk);selId=d.bk;oTab='parties';if(b){selDay=b.date;const bd=parseD(b.date);if(calMonth&&(bd.getMonth()!==calMonth.getMonth()||bd.getFullYear()!==calMonth.getFullYear())&&calView==='month'){}}renderOwner();toSide();return}
   if(t.id==='detBack'){selId=null;renderOwner();return}
-  if(d.cv){calView=d.cv;if(d.cv==='week'){const x=parseD(selDay);wkStart=addD(x,-x.getDay())}renderOwner();return}
+  if(d.cv){if(d.cv===calView)return;VT(()=>{calView=d.cv;if(d.cv==='week'){const x=parseD(selDay);wkStart=addD(x,-x.getDay())}renderOwner()},'soft');return}
   if(d.qid){const b=S.bookings.find(x=>x.id===d.qid);if(b){snap();b.status=d.qst;popIds=new Set();save();toast(d.qst==='confirmed'?'Confirmed. '+b.name+' is locked in.':'Declined '+b.name+'\'s request',['Undo',undo])}return}
   if(d.pv){pv=d.pv;document.querySelectorAll('[data-pv]').forEach(x=>x.classList.toggle('on',x.dataset.pv===pv));const w=document.getElementById('pvwrap');if(w){w.className='pvwrap '+pv;fitPrev();setTimeout(()=>prevMsg({djgo:lastGo}),350)}return}
   if(d.wsimg!=null){snap();S.site.popup.img=d.wsimg;save();prevMsg({djpop:1});return}
@@ -1942,7 +2014,7 @@ document.addEventListener('click',e=>{
   if(d.stubbtn){e.preventDefault();toast('This part is still being set up.');return}
   if(d.filt){filt=d.filt;renderOwner();return}
   if(d.stat){const b=S.bookings.find(x=>x.id===selId);if(b){snap();b.status=d.stat;save();toast(d.stat==='confirmed'?'Confirmed. '+b.name+' is locked in.':d.stat==='declined'?'Request declined':'Marked as new',['Undo',undo])}return}
-  if(t.id==='calPrev'||t.id==='calNext'){const k=t.id==='calNext'?1:-1;if(calView==='month')calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+k,1);else wkStart=addD(wkStart,7*k);renderOwner();return}
+  if(t.id==='calPrev'||t.id==='calNext'){const k=t.id==='calNext'?1:-1;VT(()=>{if(calView==='month')calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+k,1);else wkStart=addD(wkStart,7*k);renderOwner()},'soft');return}
   if(t.id==='calToday'){calMonth=null;wkStart=null;selDay=iso(today());selId=null;renderOwner();return}
   if(d.del){const m=S.menu.find(x=>x.id===d.del);S.menuAt=Date.now();snap();S.menu=S.menu.filter(x=>x.id!==d.del);save();toast('Removed '+(m?m.name:'item'),['Undo',undo]);return}
   if(d.pic){const s=S.specials.find(x=>x.id===t.closest('[data-sid]').dataset.sid);snap();s.img=d.pic;save();return}
@@ -1995,6 +2067,8 @@ document.addEventListener('keydown',e=>{
 route();
 setInterval(()=>{if(view==='site')renderOpen()},60000);
 }
+
+setTimeout(reveal,250);addEventListener('hashchange',()=>setTimeout(()=>{reveal();sideInd()},120));
 </script>
 </body>
 </html>
