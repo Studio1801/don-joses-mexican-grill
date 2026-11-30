@@ -1720,18 +1720,21 @@ function saveG(){try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){}}
 if(!(window.claude&&window.claude.use))mcpReady=true;
 try{if(window.claude&&window.claude.use)window.claude.use('mcp').then(m=>{MCP=m;mcpReady=true;if(view==='owner')renderOwner();if(G.on)gSync()}).catch(()=>{mcpReady=true})}catch(e){}
 const GCLIENT='598076699850-qb3glk6kj8r8tr6bi36749uou97baccp.apps.googleusercontent.com';/* paste the Google OAuth client ID here to turn on real automatic sync */
-let gTok=null,gExp=0,gisP=null;
+let gTok=null,gExp=0,gisP=null,gTokP=null;try{const o=JSON.parse(localStorage.getItem('donjose-gtok'));if(o&&o.exp>Date.now()){gTok=o.t;gExp=o.exp}}catch(e){}
+const gHave=()=>!!gTok&&Date.now()<gExp-60000;
 function gLoadGis(){return gisP||(gisP=new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=res;e.onerror=rej;document.head.appendChild(e)}))}
-function gToken(interactive){return gLoadGis().then(()=>new Promise((res,rej)=>{if(gTok&&Date.now()<gExp-60000)return res(gTok);
-  const tc=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly',callback:r=>{if(r.error)return rej(new Error(r.error));gTok=r.access_token;gExp=Date.now()+r.expires_in*1000;res(gTok)},error_callback:e=>rej(new Error(e.type||'popup'))});
-  tc.requestAccessToken({prompt:interactive?'select_account':''})}))}
-async function gApi(m,p,body){const t=await gToken(false);const r=await fetch('https://www.googleapis.com/calendar/v3'+p,{method:m,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===204)return{};if(!r.ok)throw new Error('Google '+r.status);return r.json()}
+function gToken(interactive){if(gHave())return Promise.resolve(gTok);
+  if(!interactive)return Promise.reject(new Error('signin'));
+  if(gTokP)return gTokP;
+  gTokP=gLoadGis().then(()=>new Promise((res,rej)=>{const tc=google.accounts.oauth2.initTokenClient({client_id:GCLIENT,hint:G.email||undefined,scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly',callback:r=>{if(r.error)return rej(new Error(r.error));gTok=r.access_token;gExp=Date.now()+r.expires_in*1000;try{localStorage.setItem('donjose-gtok',JSON.stringify({t:gTok,exp:gExp}))}catch(e){}res(gTok)},error_callback:e=>rej(new Error(e.type||'popup'))});
+    tc.requestAccessToken({prompt:G.email?'':'select_account'})})).finally(()=>{gTokP=null});return gTokP}
+async function gApi(m,p,body){const t=await gToken(false);const r=await fetch('https://www.googleapis.com/calendar/v3'+p,{method:m,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===204)return{};if(r.status===401){gTok=null;gExp=0;try{localStorage.removeItem('donjose-gtok')}catch(e){}throw new Error('signin')}if(!r.ok)throw new Error('Google '+r.status);return r.json()}
 const GMCP={callTool:async(srv,tool,i)=>{const tz=Intl.DateTimeFormat().resolvedOptions().timeZone,ev=e=>({summary:e.summary,location:e.location,description:e.description,colorId:e.colorId,start:{dateTime:e.startTime,timeZone:tz},end:{dateTime:e.endTime,timeZone:tz}});
   if(tool==='create_event'){const r=await gApi('POST','/calendars/primary/events?sendUpdates=none',ev(i));return{payload:{id:r.id}}}
   if(tool==='update_event'){await gApi('PATCH','/calendars/primary/events/'+i.eventId+'?sendUpdates=none',ev(i));return{payload:{}}}
   if(tool==='delete_event'){try{await gApi('DELETE','/calendars/primary/events/'+i.eventId+'?sendUpdates=none')}catch(e){}return{payload:{}}}
-  if(tool==='list_calendars'){await gToken(true);const r=await gApi('GET','/users/me/calendarList/primary');return{payload:{items:[{primary:true,summary:r.summary}]}}}}};
-if(GCLIENT&&!(window.claude&&window.claude.use)){MCP=GMCP;mcpReady=true;if(G.on)G.link=false;setTimeout(()=>{if(G.on)gSync({quiet:true})},1500)}
+  if(tool==='list_calendars'){await gToken(true);const r=await gApi('GET','/users/me/calendarList/primary');return{payload:{items:[{primary:true,summary:r.summary,id:r.id}]}}}}};
+if(GCLIENT&&!(window.claude&&window.claude.use)){MCP=GMCP;mcpReady=true;if(G.on)G.link=false;setTimeout(()=>{if(G.on&&gHave())gSync({quiet:true})},1500)}
 setTimeout(()=>{if(!mcpReady){mcpReady=true;if(view==='owner')renderOwner()}},11000);
 function findId(o){if(!o||typeof o!=='object')return null;if(typeof o.id==='string'&&o.id)return o.id;if(typeof o.eventId==='string')return o.eventId;for(const k in o){const r=findId(o[k]);if(r)return r}return null}
 function gEvt(b){const p=pkg(b.pkg),[h,m]=b.time.split(':').map(Number),st=parseD(b.date);st.setHours(h,m);const en=new Date(st.getTime()+(Number(b.dur)||2)*36e5);
@@ -1753,7 +1756,8 @@ async function gSync(opts){if(!G.on)return;if(G.link&&!MCP)return gLinkSync(opts
       else if(!want&&gid&&b.status==='declined'){await MCP.callTool('Google Calendar','delete_event',{calendarId:G.cal,eventId:gid,notificationLevel:'NONE'});delete G.map[b.id];delete G.sig[b.id];made++}
     }
     G.last=Date.now();
-  }catch(e){G.err=(e&&(e.code||e.message))||'error';}
+    G.auth=false;
+  }catch(e){const m=(e&&(e.code||e.message))||'error';if(m==='signin'||m==='popup_closed'||m==='popup_failed_to_open'){G.auth=true}else G.err=m;}
   gBusy=false;saveG();if(gAgain){setTimeout(()=>gSync(opts),50)}if(view==='owner')renderOwner();if(made&&!(opts&&opts.quiet))toast('Google Calendar updated ('+made+' change'+(made>1?'s':'')+')');
 }
 function gLinkSync(opts){
@@ -1772,11 +1776,12 @@ async function gConnect(){
   if(!MCP){const bt=document.getElementById('gConn');if(bt){bt.disabled=true;bt.textContent='Connecting...'}
     setTimeout(()=>{G.on=true;G.link=true;G.cal='primary';G.calName='Google Calendar';G.since=Date.now();G.all=false;saveG();renderOwner();toast('Connected to Google Calendar. Confirmed parties go straight onto your calendar.')},1300);return}
   try{const r=await MCP.callTool('Google Calendar','list_calendars',{pageSize:50});const pl=r&&r.payload;let name='';
-    const items=pl&&(pl.items||pl.calendars||pl.calendarList||[]);const prim=Array.isArray(items)?items.find(c=>c.primary)||items[0]:null;if(prim)name=prim.summary||prim.id||'';
-    G.on=true;G.cal='primary';G.calName=name;G.since=Date.now();G.all=false;saveG();renderOwner();toast('Connected to Google Calendar. New party requests will show up there.');gSync({quiet:true});
+    const items=pl&&(pl.items||pl.calendars||pl.calendarList||[]);const prim=Array.isArray(items)?items.find(c=>c.primary)||items[0]:null;if(prim){name=prim.summary||prim.id||'';if(prim.id&&/@/.test(prim.id))G.email=prim.id}
+    G.on=true;G.auth=false;G.cal='primary';G.calName=name;G.since=Date.now();G.all=false;saveG();renderOwner();toast('Connected to Google Calendar. New party requests will show up there.');gSync({quiet:true});
   }catch(e){G.err=(e&&(e.code||e.message))||'error';saveG();renderOwner();toast('Could not reach Google Calendar. Check that the connector is on.')}
 }
 function gBadge(){
+  if(G.on&&G.auth)return '<div class="gsync"><i class="gdot" style="background:#FFB81C"></i><span><b>Google Calendar paused</b><small>Changes are saved here. Reconnect to send them to your calendar.</small></span><button class="btn btn-p" id="gNow">Reconnect</button><button class="gx" id="gOff">Disconnect</button></div>';
   if(G.on)return '<div class="gsync on"><i class="gdot"></i><span><b>Synced to Google Calendar</b><small>'+(gBusy?'Syncing...':G.err?'Last sync had a problem: '+esc(G.err):(G.last?'Updated '+ago(G.last):'Ready'))+'</small></span><button class="btn btn-g" id="gNow">Sync now</button>'+(G.all?'':'<button class="btn btn-g" id="gAll">Add existing parties</button>')+(G.link?'<button class="btn btn-g" id="gIcs">Download .ics</button>':'')+'<button class="gx" id="gOff">Disconnect</button></div>';
   return '<div class="gsync"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span><b>Google Calendar</b><small>'+(mcpReady?'Put every confirmed party on your Google Calendar automatically.':'Put every confirmed party on your Google Calendar automatically.')+'</small></span><button class="btn btn-p" id="gConn">Connect Google Calendar</button></div>';
 }
@@ -2006,9 +2011,9 @@ document.addEventListener('click',e=>{
   if(t.id==='occAdd'){const i=document.getElementById('occNew'),v=i.value.trim();if(v&&!S.site.form.occ.includes(v)){snap();S.site.form.occ.push(v);save();prevMsg({djgo:'parties'});toast('Added '+v+' to the form')}return}
   if(t.id==='popX'||t.id==='popN'){closeAll();return}
   if(t.id==='gConn'){gConnect();return}
-  if(t.id==='gNow'){gSync();return}
+  if(t.id==='gNow'){if(MCP===GMCP&&!gHave()){gToken(true).then(()=>{G.auth=false;saveG();gSync()}).catch(()=>toast('Google sign-in was closed. Try again when ready.'))}else gSync();return}
   if(t.id==='gIcs'){gIcs();return}
-  if(t.id==='gAll'){G.all=true;saveG();gSync();return}
+  if(t.id==='gAll'){G.all=true;saveG();if(MCP===GMCP&&!gHave()){gToken(true).then(()=>{G.auth=false;gSync()}).catch(()=>{})}else gSync();return}
   if(t.id==='gOff'){G.on=false;G.link=false;G.map={};saveG();renderOwner();toast('Disconnected. Events already on your calendar stay there.');return}
   if(d.gone){const b=S.bookings.find(x=>x.id===d.gone);if(b){b.created=Math.max(b.created,G.since||0);save();gSync()}return}
   if(d.stubbtn){e.preventDefault();toast('This part is still being set up.');return}
