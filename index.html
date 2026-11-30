@@ -1081,7 +1081,7 @@ html[data-vt=soft]::view-transition-new(omain){animation:fadeI .3s var(--ez) bot
     <div class="wrap">
       <div class="ways-head"><h2 class="disp">Eat in, take out<br>or throw a fiesta</h2><p class="lede" style="margin:0;max-width:40ch">Everything Don Jose's, right from your phone.</p></div>
       <div class="ways">
-        <button class="way main" data-go="parties" style="background-image:url(img/taco-platter.jpg)"><h3>Throw a party here</h3><p>Birthdays, office parties and showers for 10 to 200 guests. Book in under a minute.</p><span class="go">Book a party<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <button class="way main" data-go="parties" style="background-image:url(img/taco-platter.jpg)"><h3>Throw a party here</h3><p>Birthdays, office parties and showers for <span class="gRange">6 to 74</span> guests. Book in under a minute.</p><span class="go">Book a party<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
         <button class="way" data-go="menu" style="background-image:url(img/skilly.jpg)"><h3>Order online</h3><p>Order ahead for pickup, ready when you get here.</p><span class="go">Start an order<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
         <button class="way" data-go="visit" style="background-image:url(img/enchiladas.jpg)"><h3>Reserve a table</h3><p>Save a spot for your crew on busy nights and weekends.</p><span class="go">Reserve<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
       </div>
@@ -1116,7 +1116,7 @@ html[data-vt=soft]::view-transition-new(omain){animation:fadeI .3s var(--ez) bot
     <div class="wrap">
       <div class="sec-head"><div><h2 class="disp">What guests are saying</h2><p class="lede">Real reviews from Google.</p></div></div>
     </div>
-    <div style="overflow:hidden"><div class="rtrack" id="revs"></div></div>
+    <div class="revbleed"><div class="rtrack" id="revs"></div></div>
   </section>
 
   <section class="band party" id="parties">
@@ -1513,7 +1513,7 @@ function renderOpen(){
   document.getElementById('openNow').textContent=s.open?'Open now until '+s.close:(s.before?'Closed. Opens today at 7 AM':'Closed. Opens tomorrow at 7 AM');
   document.getElementById('pulse').classList.toggle('off',!s.open);
   const d=new Date().getDay();
-  document.getElementById('hours').innerHTML=[1,2,3,4,0,5,6].map(i=>'<tr class="'+(i===d?'today':'')+'"><td>'+DAYS[i]+(i===d?' (today)':'')+'</td><td>7 AM to '+(HRS[i][1]-12)+' PM</td></tr>').join('');
+  document.getElementById('hours').innerHTML=[1,2,3,4,5,6,0].map(i=>'<tr class="'+(i===d?'today':'')+'"><td>'+DAYS[i]+(i===d?' (today)':'')+'</td><td>7 AM to '+(HRS[i][1]-12)+' PM</td></tr>').join('');
 }
 const KICKS=['¡Qué rico!','¡Ándale!','¡Buen provecho!'];
 function renderSpecials(){
@@ -1833,7 +1833,7 @@ function partiesHTML(nNew){
   return h+'<div class="pgrid"><div class="panel">'+tb+body+'</div>'+r+'</div>';
 }
 let meq='';
-function menuStats(){const el=document.getElementById('mstats');if(!el)return;const out=S.menu.filter(m=>m.out).length;el.innerHTML='<div class="stat"><small>Items on the menu</small><b>'+S.menu.length+'</b></div><div class="stat'+(out?' hot':'')+'"><small>Sold out right now</small><b>'+out+'</b></div><div class="stat"><small>Last change</small><b style="font-size:24px;font-family:Figtree;font-weight:800;line-height:1.4">'+(S.menuAt?ago(S.menuAt):'No changes yet')+'</b></div>'}
+function menuStats(){const el=document.getElementById('mstats');if(!el)return;const out=S.menu.filter(m=>m.out).length;el.innerHTML='<div class="stat"><small>Items on the menu</small><b>'+S.menu.length+'</b></div><div class="stat'+(out?' hot':'')+'"><small>Sold out right now</small><b>'+out+'</b></div><div class="stat"><small>Last change</small><b style="font-size:24px;font-family:Figtree,system-ui,sans-serif;font-weight:800;line-height:1.4">'+(S.menuAt?ago(S.menuAt):'No changes yet')+'</b></div>'}
 function menuEditor(){
   const q=meq.trim().toLowerCase(),secs=S.secs.filter(x=>x.menu===eMenu),out=S.menu.filter(m=>m.out).length;
   const row=(m,k,n)=>'<div class="erow'+(m.out?' out':'')+'" data-id="'+m.id+'"><div class="mv"><button class="ic" data-mv="'+m.id+'" data-dir="-1" aria-label="Move up"'+(k?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg></button><button class="ic" data-mv="'+m.id+'" data-dir="1" aria-label="Move down"'+(k<n-1?'':' disabled')+'><svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button></div><input aria-label="Item name" data-f="name" value="'+esc(m.name)+'"><input class="desc" aria-label="Description" data-f="desc" value="'+esc(m.desc.replace(/\n/g,' | '))+'">'+
@@ -1913,10 +1913,10 @@ function wsEditor(){const c=S.site,tm=[];for(let m=360;m<=1320;m+=30)tm.push([pa
   +'<div class="wsec g" data-sec="top" id="sec-order"><div class="hd"><span class="ic g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h3>Page sections<small>Choose what shows on the homepage and in what order.</small></h3></div><div class="gl seclist"><div><span>&#8942;&#8942;</span>Specials<b>—</b></div><div><span>&#8942;&#8942;</span>House favorites<b>—</b></div><div><span>&#8942;&#8942;</span>Menu<b>—</b></div><div><span>&#8942;&#8942;</span>Reviews<b>—</b></div><div><span>&#8942;&#8942;</span>Parties<b>—</b></div></div></div>'
   +'<div class="wsec g" data-sec="top" id="sec-seo"><div class="hd"><span class="ic g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span><h3>Google &amp; sharing<small>How the site looks in search results and when shared.</small></h3></div><div class="gl"><label class="fl">Page title</label><input value="—" disabled><label class="fl">Description</label><textarea disabled>—</textarea><label class="fl">Share image</label><input value="No image selected" disabled></div><button class="btn btn-p off" style="margin-top:14px;min-height:44px;font-size:14px">Save</button></div>';
 }
-function prevPane(){return '<div class="wsprev"><div class="wsbar"><b><span class="live"></span>Live preview</b><div class="seg"><button data-pv="phone" class="'+(pv==='phone'?'on':'')+'">Phone</button><button data-pv="desktop" class="'+(pv==='desktop'?'on':'')+'">Desktop</button></div></div><div class="pvwrap '+pv+'" id="pvwrap"><div class="frame"><iframe id="wsPrev" title="Live website preview" src="index.html#preview"></iframe></div></div><div class="pvcap"><span>What your customers see right now</span></div></div>'}
+function prevPane(){return '<div class="wsprev"><div class="wsbar"><b><span class="live"></span>Live preview</b><div class="seg"><button data-pv="phone" class="'+(pv==='phone'?'on':'')+'">Phone</button><button data-pv="tablet" class="'+(pv==='tablet'?'on':'')+'">iPad</button><button data-pv="desktop" class="'+(pv==='desktop'?'on':'')+'">Desktop</button></div></div><div class="pvwrap '+pv+'" id="pvwrap"><div class="frame"><iframe id="wsPrev" title="Live website preview" src="index.html#preview"></iframe></div></div><div class="pvcap"><span>What your customers see right now</span></div></div>'}
 function webHTML(){return head('Website','Change what customers see. Every change goes live the moment you make it.')+'<div class="wsnav"><span class="wsst"><span class="live"></span>Live <small>Every change is published instantly</small></span><button class="chip" data-wsj="pop">Pop-up</button><button class="chip" data-wsj="top">Homepage</button><button class="chip" data-wsj="parties">Party form</button><button class="chip" data-wsj="menus">Party menus</button><button class="chip dim" data-wsj="look">Look &amp; feel</button><button class="chip dim" data-wsj="seo">Google</button><a class="chip" href="index.html" target="_blank" rel="noopener">View site &#8599;</a></div><div class="wsgrid" data-pane="web"><div class="wsed" id="wsed">'+wsEditor()+'</div>'+prevPane()+'</div>'}
 function prevOnLoad(){const f=document.getElementById('wsPrev');if(f&&!f.dataset.hooked){f.dataset.hooked='1';f.addEventListener('load',()=>{setTimeout(()=>{if(oTab==='menu')prevMsg({djmenu:eMenu});},400)})}}
-function fitPrev(){prevOnLoad();const w=document.getElementById('pvwrap');if(!w)return;const k=Math.min(.62,(w.clientWidth-2)/1280);w.style.setProperty('--k',k.toFixed(3))}
+function fitPrev(){prevOnLoad();const w=document.getElementById('pvwrap');if(!w)return;const k=Math.min(.62,(w.clientWidth-2)/1280);w.style.setProperty('--k',k.toFixed(3));const kt=Math.max(.3,Math.min(.56,(w.clientWidth-40)/820));w.style.setProperty('--kt',kt.toFixed(3))}
 let fitRO=null;
 let lastGo='top';
 function prevMsg(m){if(m.djgo)lastGo=m.djgo;const f=document.getElementById('wsPrev');try{f&&f.contentWindow&&f.contentWindow.postMessage(m,'*')}catch(e){}}
@@ -1937,7 +1937,7 @@ const STUBS={
 };
 function stubHTML(k){const c=STUBS[k];
   return head(c.t,c.p,'<button class="btn btn-p" data-stubbtn="1">'+esc(c.btn)+'</button>')+
-  '<div class="stats">'+c.stats.map(([l,v])=>'<div class="stat"><small>'+esc(l)+'</small><b style="'+(v.length>8?'font-size:22px;font-family:Figtree;font-weight:800;line-height:1.3':'')+'">'+esc(v)+'</b></div>').join('')+'</div>'+
+  '<div class="stats">'+c.stats.map(([l,v])=>'<div class="stat"><small>'+esc(l)+'</small><b style="'+(v.length>8?'font-size:22px;font-family:Figtree,system-ui,sans-serif;font-weight:800;line-height:1.3':'')+'">'+esc(v)+'</b></div>').join('')+'</div>'+
   '<div class="stub"><div class="panel"><div class="stubtools"><div class="csearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input placeholder="Search" aria-label="Search '+esc(c.t)+'"></div><div class="filt"><button class="on">All</button><button data-stubbtn="1">This week</button><button data-stubbtn="1">This month</button></div></div>'+
   '<div class="stubt"><div class="sth">'+c.cols.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>'+[0,1,2].map(()=>'<div class="str">'+c.cols.map(()=>'<i></i>').join('')+'</div>').join('')+'<div class="stem">'+esc(c.empty)+'</div></div></div>'+
   '<div class="panel"><h3 style="font-weight:800;font-size:18px;margin-bottom:8px">'+esc(c.side[0])+'</h3>'+c.side[1].map(([l,v])=>'<div class="srow"><span>'+esc(l)+'</span>'+(v==='tog'?'<label class="sw green"><input type="checkbox" data-stubbtn="1"><span></span></label>':'<b>'+esc(v)+'</b>')+'</div>').join('')+'</div></div>';

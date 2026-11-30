@@ -373,3 +373,35 @@ body.jobs-on .jhero{padding-top:210px}
 .wsprev{min-width:0}
 /* the preview wrapper shares the "phone" class with the #phone demo; strip that demo styling */
 .pvwrap.phone{width:100%;height:auto;background:none;border-radius:0;padding:0;box-shadow:none;margin:0}
+
+/* ===== tablet + phone polish pass ===== */
+/* specials: "Today" badge sits under the schedule tag so they never collide */
+.tk .sptoday{left:16px;right:auto;top:60px}
+.tk .tagp{max-width:calc(100% - 32px)}
+/* favourites rail: first card lines up with the page edge, price pill never clipped */
+.rail{scroll-padding-inline:max(5vw,16px)}
+.fc .t>div{min-width:0}
+.fc .pr{flex:none}
+/* reviews marquee runs edge to edge */
+.revbleed{overflow:hidden;margin:0 calc(-1*max(5vw,16px))}
+/* hero buttons on phones */
+.hero .acts .btn{gap:8px}
+/* catering script word stays clear of the intro text on iPad */
+@media (min-width:701px) and (max-width:1100px){.cater .sec-head .lede,.cater .sec-head p{max-width:58%}}
+/* dashboard: text values in stat tiles */
+.stat{min-width:0}
+.stat b{overflow-wrap:anywhere}
+.stat b.txt{font-family:Figtree,system-ui,sans-serif;font-weight:800;font-size:clamp(17px,1.6vw,22px);line-height:1.25;margin-top:10px}
+/* hours contact rows wrap long email */
+.hrow span{min-width:0;overflow-wrap:anywhere}
+/* hiring status select readable on phones */
+.apph select{min-width:118px}
+/* order cards: price + buttons wrap instead of colliding in narrow columns */
+.oc .f{flex-wrap:wrap;gap:8px}
+.oc .f .ofb{margin-left:auto}
+@media (min-width:761px) and (max-width:1180px){.oc-cols{grid-template-columns:repeat(2,minmax(0,1fr))!important}.oc-cols .c-ready{grid-column:1/-1}}
+/* live preview: iPad frame */
+.pvwrap.tablet .frame{position:relative;box-sizing:border-box;width:calc(820px*var(--kt,.5) + 32px);height:calc(1120px*var(--kt,.5) + 32px);padding:16px;border-radius:30px;background:#0d0908;box-shadow:0 30px 50px -24px rgba(0,0,0,.55)}
+.pvwrap.tablet .frame:before{content:"";position:absolute;top:6px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#2a201d}
+.pvwrap.tablet iframe{position:absolute;left:16px;top:16px;width:820px;height:1120px;border:0;transform:scale(var(--kt,.5));transform-origin:0 0;border-radius:calc(12px / var(--kt,.5));background:#fff}
+.wsbar .seg button{white-space:nowrap}
