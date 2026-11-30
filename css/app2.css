@@ -361,3 +361,8 @@ body.jobs-on .jhero{padding-top:210px}
 .wseg2 button{font-size:13.5px;padding:0 12px}
 @media (max-width:899px){html.sheet-open .omain{view-transition-name:none}}
 @media (max-width:760px){.ocol{min-height:0}.ocol .qempty{padding:16px;display:flex;align-items:center;justify-content:center;gap:8px}.ocol .qempty svg{width:24px;height:24px;margin:0}}
+
+/* special cards: toggle row never overlaps */
+.spe .f{flex-wrap:wrap;justify-content:flex-start;gap:6px 18px}
+.spe .f .sw{flex:0 0 auto;min-height:40px}
+.spe .f .ic{margin-left:auto}
