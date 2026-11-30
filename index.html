@@ -368,12 +368,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .people svg{width:14px;height:18px;fill:var(--line);transition:fill .2s}
 .people svg.f{fill:var(--red)}
 .pk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.pk button{border:2px solid var(--line);background:#fff;border-radius:18px;padding:0;overflow:hidden;text-align:left;transition:.2s}
-.pk img{width:100%;aspect-ratio:16/9;object-fit:cover}
-.pk span{display:block;padding:10px 12px 12px}
-.pk b{display:block;line-height:1.2}
-.pk small{font-size:14px;color:var(--red);font-weight:800}
-.pk button.on{border-color:var(--red);box-shadow:0 0 0 3px rgba(228,20,27,.18)}
+.pk>button{border:2px solid var(--line);background:#fff;border-radius:18px;padding:0;overflow:hidden;text-align:left;transition:.2s}
+.pk>button img{width:100%;aspect-ratio:16/9;object-fit:cover}
+.pk>button span{display:block;padding:10px 12px 12px}
+.pk>button b{display:block;line-height:1.2}
+.pk>button small{font-size:14px;color:var(--red);font-weight:800}
+.pk>button.on{border-color:var(--red);box-shadow:0 0 0 3px rgba(228,20,27,.18)}
 .err{color:#b3261e;font-size:15px;font-weight:700;margin-top:10px;min-height:1px}
 .fbar{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap;margin-top:26px;padding-top:20px;border-top:2px dashed var(--line)}
 .est small{display:block;font-size:14px;color:var(--soft);font-weight:700}
@@ -710,6 +710,46 @@ footer .base button{background:none;border:2px solid var(--ink);border-radius:99
 .it.flash{animation:flashit 1.6s ease}
 @keyframes flashit{0%,60%{background:rgba(255,184,28,.45)}100%{background:none}}
 /* website editor */
+.pk.mix{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pkc{border:2px solid var(--line);background:#fff;border-radius:18px;overflow:hidden;display:flex;flex-direction:column;transition:.2s}
+.pkc.on{border-color:var(--red);box-shadow:0 0 0 3px rgba(228,20,27,.16)}
+.pkpic{position:relative;border:0;padding:0;background:none;display:block;width:100%;cursor:pointer}
+.pkpic img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.pkpic em{position:absolute;top:10px;right:10px;min-width:38px;height:38px;padding:0 10px;border-radius:999px;background:var(--red);color:#fff;font-style:normal;font-weight:800;font-size:17px;display:grid;place-items:center;box-shadow:0 6px 14px -6px rgba(0,0,0,.5)}
+.pkt{display:block;padding:10px 12px 4px;flex:1}
+.pkt b{display:block;line-height:1.2}
+.pkt small{font-size:14px;color:var(--red);font-weight:800}
+.pkt i{display:block;font-style:normal;font-size:13px;color:var(--soft);line-height:1.35;margin-top:4px}
+.mqty{display:flex;align-items:center;gap:6px;padding:8px 12px 12px}
+.mqty button{width:40px;height:40px;flex:none;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:700;line-height:1;color:var(--ink)}
+.mqty button:hover{border-color:var(--red);color:var(--red)}
+.mqty input{flex:1;min-width:0;min-height:40px;height:40px;text-align:center;font-weight:800;font-size:17px;border-radius:12px;padding:0 4px;-moz-appearance:textfield}
+.mqty input::-webkit-inner-spin-button{-webkit-appearance:none}
+.cov{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:#f3fbf4;font-size:14px;font-weight:700}
+.cov span{flex:1;color:#2b7a3d}.cov b{font-size:15px}
+.cov .covbar{width:90px;height:8px;border-radius:9px;background:#dfeee2;overflow:hidden;flex:none}
+.cov .covbar i{display:block;height:100%;background:#2F9E44;transition:width .3s}
+.cov.under{background:#fff6e5}.cov.under span{color:#9a6400}.cov.under .covbar{background:#f6e6c4}.cov.under .covbar i{background:#FFB81C}
+.cov.over{background:#fff6e5}.cov.over span{color:#9a6400}
+@media (max-width:600px){.pk.mix{grid-template-columns:1fr}.pkc{flex-direction:row;flex-wrap:wrap}.pkpic{width:110px}.pkpic img{height:100%;aspect-ratio:auto;min-height:96px}.pkt{flex:1;min-width:0}.mqty{width:100%}}
+.pklist{display:grid;gap:10px;margin-top:12px}
+.pkrow{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:12px;align-items:start;border:1.5px solid var(--line);border-radius:16px;padding:10px;background:#fff}
+.pkrow.off{opacity:.55}
+.pkimg{position:relative;width:92px;height:92px;border-radius:12px;overflow:hidden}
+.pkimg img{width:100%;height:100%;object-fit:cover}
+.pkimg select{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.pkimg:after{content:"Change";position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;text-align:center;padding:3px 0;pointer-events:none}
+.pkf{display:grid;gap:6px}
+.wsec .pkf input{min-height:38px;font-size:14px}
+.wsec .pkf input[data-pkf$=".name"]{font-weight:800}
+.pkpr{display:flex;align-items:center;gap:6px;font-weight:800}
+.wsec .pkpr input{width:84px}
+.pkpr em{font-style:normal;color:var(--soft);font-size:13px;font-weight:600}
+.pka{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pkb{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:16px;line-height:1;color:var(--soft)}
+.pkb:hover:not([disabled]){color:var(--red);border-color:var(--red)}
+.pkb[disabled]{opacity:.35}
+
 .wsnav{position:sticky;top:64px;z-index:5;display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:8px 10px 8px 16px;margin-bottom:18px;box-shadow:0 8px 24px -16px rgba(0,0,0,.35)}
 .wsnav .wsst{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin-right:auto}
 .wsnav .wsst small{color:var(--soft);font-weight:600}
@@ -1260,7 +1300,12 @@ const fmtT=t=>{let [h,m]=t.split(':').map(Number);const ap=h>=12?'PM':'AM';h=h%1
 const fmtD=s=>parseD(s).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const money=n=>'$'+Number(n).toFixed(2);
 const money0=n=>'$'+Math.round(n).toLocaleString();
-const pkg=id=>PKGS.find(p=>p.id===id)||PKGS[0];
+const ALLPK=()=>(S&&S.site&&S.site.pkgs)||PKGS;
+const PK=()=>{const a=ALLPK().filter(p=>p.on!==false);return a.length?a:ALLPK()};
+const pkg=id=>ALLPK().find(p=>p.id===id)||PKGS.find(p=>p.id===id)||ALLPK()[0];
+const bMenu=b=>{const m=b.menu&&Object.keys(b.menu).filter(k=>b.menu[k]>0);return m&&m.length?m.map(k=>({p:pkg(k),q:Number(b.menu[k])})):[{p:pkg(b.pkg),q:b.guests}]};
+const bEst=b=>bMenu(b).reduce((a,x)=>a+x.q*x.p.price,0);
+const mTxt=b=>{const m=bMenu(b);return m.length===1&&m[0].q===b.guests?m[0].p.name:m.map(x=>x.q+' '+x.p.name).join(', ')};
 const img=n=>'img/'+n+'.jpg';
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const STAR='<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>';
@@ -1301,6 +1346,7 @@ function defSite(){return {
   form:{min:6,max:74,notice:1,start:'07:00',end:'20:00',emailReq:true,notesReq:false,occ:['Birthday','Holiday Party','Business/Office/Corporate Function','Baby Shower','Bridal Shower','Graduation','Quinceañera','Anniversary','Family Reunion','Retirement','Rehearsal Dinner','Wedding','Bachelor Party','Bachelorette Party','Bar Mitzvah','Bat Mitzvah','Repast/Memorial Service Reception']},v:2}}
 if(!S||!S.secs){S=seed();persist()}
 if(!S.site){S.site=defSite();persist()}
+if(!S.site.pkgs){S.site.pkgs=PKGS.map(p=>Object.assign({on:true},p));S.site.mix=true;persist()}
 if(S.site.v!==2){const d=defSite();S.site.form=Object.assign(S.site.form||{},{min:6,max:74,emailReq:true,occ:d.form.occ});if(S.site.popup&&/10 to 200/.test(S.site.popup.msg))S.site.popup.msg=d.popup.msg;S.site.v=2;persist()}
 let undoStack=[];
 let bc=null;try{bc=new BroadcastChannel('donjose2')}catch(e){}
@@ -1345,7 +1391,8 @@ document.getElementById('trays').innerHTML=[
   ['Enchilada trays','enchiladas','Red or green sauce, with rice, beans and salad',1],
   ['Breakfast spread','','Menu being finalized',2]
 ].map(([n,im,d,st])=>'<article class="tray'+(st?' st'+st:'')+'">'+(st===2?'<div class="phx"><img src="img/logo.png" alt=""></div>':'<div class="phi"><img src="'+img(im)+'" alt="">'+(st===1?'<span class="pend">Photo pending</span>':'')+'</div>')+'<div class="b"><h3>'+esc(n)+'</h3><p>'+esc(d)+'</p><span class="pp">Price TBD</span></div></article>').join('');
-document.getElementById('ptiles').innerHTML=PKGS.map(p=>'<div class="pt"><img src="'+img(p.img)+'" alt=""><span>'+esc(p.name)+'<small>$'+p.price+' per guest</small></span></div>').join('');
+function renderPtiles(){const el=document.getElementById('ptiles');if(el)el.innerHTML=PK().map(p=>'<div class="pt"><img src="'+img(p.img)+'" alt=""><span>'+esc(p.name)+'<small>$'+p.price+' per guest</small></span></div>').join('')}
+renderPtiles();
 
 /* ---------- routing ---------- */
 let view='site';
@@ -1373,7 +1420,7 @@ window.addEventListener('scroll',navState,{passive:true});
 /* ---------- customer site ---------- */
 let mMenu=(h=>h<11?'Breakfast':h<16?'Lunch':'Dinner')(new Date().getHours()),mq='';
 function openInfo(){const n=new Date(),d=n.getDay(),[o,c]=HRS[d],h=n.getHours()+n.getMinutes()/60;return {open:h>=o&&h<c,close:(c-12)+' PM',before:h<o}}
-function renderSiteCfg(){
+function renderSiteCfg(){renderPtiles();
   const c=S.site,set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};
   set('heroK',c.hero.kick);set('heroS',c.hero.sub);set('heroB',c.hero.btn);
   document.getElementById('heroT').innerHTML=esc(c.hero.title).replace(/\n/g,'<br>');
@@ -1492,17 +1539,27 @@ function renderFab(){
 }
 /* party wizard */
 let W,lastEst=0;
-function resetW(){const f=S.site.form;W={step:1,kind:'restaurant',occ:'',date:'',time:'18:00',guests:Math.min(f.max,Math.max(f.min,20)),pkg:'taco',name:'',phone:'',email:'',notes:'',company:'',dur:'',budget:'',heard:'',sms:false,moreOcc:false,err:'',done:null}}
+function resetW(){const f=S.site.form;W={step:1,kind:'restaurant',occ:'',date:'',time:'18:00',guests:Math.min(f.max,Math.max(f.min,20)),pkg:PK()[0].id,menu:{[PK()[0].id]:Math.min(f.max,Math.max(f.min,20))},name:'',phone:'',email:'',notes:'',company:'',dur:'',budget:'',heard:'',sms:false,moreOcc:false,err:'',done:null}}
 resetW();
 function times(){const f=S.site.form,[sh,sm]=f.start.split(':').map(Number),[eh,em]=f.end.split(':').map(Number),o=[];for(let m=sh*60+sm;m<=eh*60+em;m+=30)o.push(pad(m/60|0)+':'+pad(m%60));return o}
 const PERSON='<svg viewBox="0 0 14 18"><circle cx="7" cy="4" r="3.4"/><path d="M1 18v-4.5A5 5 0 0 1 6 8.5h2a5 5 0 0 1 5 5V18z"/></svg>';
 function people(){const per=Math.max(5,Math.ceil(S.site.form.max/40/5)*5),n=Math.ceil(S.site.form.max/per);let h='';for(let i=0;i<n;i++)h+=PERSON.replace('<svg','<svg class="'+(i<Math.ceil(W.guests/per)?'f':'')+'"');return h}
-function estText(){const p=pkg(W.pkg);return W.guests+' guests × $'+p.price+' per guest'}
+const wTot=()=>Object.values(W.menu||{}).reduce((a,q)=>a+(Number(q)||0),0);
+const wEst=()=>bEst({menu:W.menu,pkg:W.pkg,guests:W.guests});
+function estText(){const m=bMenu({menu:W.menu,pkg:W.pkg,guests:W.guests});if(m.length===1)return m[0].q+' guests × $'+m[0].p.price+' per guest';return wTot()+' plates across '+m.length+' menus'}
+function covHTML(){const t=wTot(),g=W.guests,d=g-t;const cls=d===0?'ok':d>0?'under':'over';
+  return '<div class="cov '+cls+'"><div class="covbar"><i style="width:'+Math.min(100,t/g*100)+'%"></i></div><span>'+(d===0?'Every guest has a menu':d>0?d+' guest'+(d>1?'s':'')+' still need'+(d>1?'':'s')+' a menu':Math.abs(d)+' extra plate'+(d<-1?'s':''))+'</span><b>'+t+' / '+g+'</b></div>'}
+function pkHTML(){const mix=S.site.mix!==false;
+  if(!mix)return '<label class="fl">Party menu</label><div class="pk">'+PK().map(k=>'<button class="'+(W.pkg===k.id?'on':'')+'" data-pkg="'+k.id+'"><img src="'+img(k.img)+'" alt=""><span><b>'+esc(k.name)+'</b><small>$'+k.price+' per guest</small></span></button>').join('')+'</div><p class="stepl" style="margin:12px 0 0">'+esc(pkg(W.pkg).desc)+'</p>';
+  return '<label class="fl">Party menus <span class="fopt">Mix and match. Choose how many guests get each one.</span></label><div class="pk mix">'+PK().map(k=>{const q=Number(W.menu[k.id])||0;
+    return '<div class="pkc'+(q?' on':'')+'" data-pkc="'+k.id+'"><button class="pkpic" data-pkfill="'+k.id+'" aria-label="Add '+esc(k.name)+'"><img src="'+img(k.img)+'" alt="">'+(q?'<em>'+q+'</em>':'')+'</button><span class="pkt"><b>'+esc(k.name)+'</b><small>$'+k.price+' per guest</small><i>'+esc(k.desc)+'</i></span><span class="mqty"><button data-mq="'+k.id+'" data-d="-1" aria-label="One less">&minus;</button><input class="mqin" data-mid="'+k.id+'" type="number" inputmode="numeric" min="0" max="'+S.site.form.max+'" value="'+q+'" aria-label="Guests for '+esc(k.name)+'"><button data-mq="'+k.id+'" data-d="1" aria-label="One more">+</button></span></div>'}).join('')+'</div><div id="cov">'+covHTML()+'</div>'}
+function updMenu(){const c=document.getElementById('cov');if(c)c.innerHTML=covHTML();document.querySelectorAll('.pkc').forEach(el=>{const q=Number(W.menu[el.dataset.pkc])||0;el.classList.toggle('on',q>0);const pic=el.querySelector('.pkpic');let em=pic.querySelector('em');if(q){if(!em){em=document.createElement('em');pic.appendChild(em)}em.textContent=q}else if(em)em.remove();const i=el.querySelector('.mqin');if(i&&document.activeElement!==i)i.value=q});
+  const ks=Object.keys(W.menu).filter(k=>W.menu[k]>0);W.pkg=ks[0]||W.pkg;const et=document.getElementById('estT');if(et)et.textContent=estText();tweenEst(wEst())}
 function renderWizard(){
   const el=document.getElementById('wizard');
   if(W.done){const b=W.done,p=pkg(b.pkg);
     el.innerHTML='<div class="done"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="41" fill="#2F9E44"/><path d="M26 44l11 11 23-23" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3 class="disp">¡Gracias, '+esc(b.name.split(' ')[0])+'!</h3><p class="lede">Your party request is on our calendar. We\'ll call you at '+esc(b.phone)+' to confirm the details.</p></div>'+
-    '<dl class="sum"><dt>Occasion</dt><dd>'+esc(b.occ)+(b.kind==='catering'?', catering to go':' at Don Jose\'s')+'</dd><dt>When</dt><dd>'+fmtD(b.date)+' at '+fmtT(b.time)+'</dd><dt>Guests</dt><dd>'+b.guests+'</dd><dt>Package</dt><dd>'+esc(p.name)+'</dd><dt>Estimate</dt><dd>'+money(b.guests*p.price)+'</dd></dl>'+
+    '<dl class="sum"><dt>Occasion</dt><dd>'+esc(b.occ)+(b.kind==='catering'?', catering to go':' at Don Jose\'s')+'</dd><dt>When</dt><dd>'+fmtD(b.date)+' at '+fmtT(b.time)+'</dd><dt>Guests</dt><dd>'+b.guests+'</dd><dt>Menu</dt><dd>'+esc(mTxt(b))+'</dd><dt>Estimate</dt><dd>'+money(bEst(b))+'</dd></dl>'+
     '<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-g" target="_blank" rel="noopener" href="'+gcal(b,true)+'">Add to my calendar</a><button class="btn btn-r" id="wAgain">Book another</button></div>';
     return}
   const s=W.step,p=pkg(W.pkg),t=today();
@@ -1518,8 +1575,7 @@ function renderWizard(){
     h+='<h3 class="disp">How many and what food?</h3>'+
     '<label class="fl" for="wR">Guests</label><div class="gbig"><span class="gnum" id="gnum">'+W.guests+'</span><div class="gctl"><button data-g="-5" aria-label="5 fewer guests">&minus;</button><button data-g="5" aria-label="5 more guests">+</button></div><span class="stepl">'+S.site.form.min+' to '+S.site.form.max+' guests</span></div>'+
     '<input type="range" id="wR" min="'+S.site.form.min+'" max="'+S.site.form.max+'" step="1" value="'+W.guests+'" style="--p:'+gp()+'%" aria-label="Number of guests"><div class="people" id="ppl" aria-hidden="true">'+people()+'</div>'+
-    '<label class="fl">Package</label><div class="pk">'+PKGS.map(k=>'<button class="'+(W.pkg===k.id?'on':'')+'" data-pkg="'+k.id+'"><img src="'+img(k.img)+'" alt=""><span><b>'+esc(k.name)+'</b><small>$'+k.price+' per guest</small></span></button>').join('')+'</div>'+
-    '<p class="stepl" style="margin:12px 0 0">'+esc(p.desc)+'</p>'+
+    '<div id="pkwrap">'+pkHTML()+'</div>'+
     '<label class="fl" for="wBudget">Budget per person <span class="fopt">(optional)</span></label><select id="wBudget">'+[['','Go with the package price'],['Under $15','Under $15'],['$15 to $25','$15 to $25'],['$25 to $40','$25 to $40'],['$40+','$40 or more']].map(([k,l])=>'<option value="'+k+'"'+(W.budget===k?' selected':'')+'>'+l+'</option>').join('')+'</select>';
   }else{
     const op=r=>r?'':' <span class="fopt">(optional)</span>';
@@ -1530,7 +1586,7 @@ function renderWizard(){
     '<label class="fl" for="wHeard">How did you hear about us?'+op(false)+'</label><select id="wHeard">'+['','Search engine','Social media','Email newsletter','Word of mouth',"I'm an existing customer",'Other'].map(k=>'<option value="'+esc(k)+'"'+(W.heard===k?' selected':'')+'>'+(k||'Please select one')+'</option>').join('')+'</select>'+
     '<label class="smsok"><input type="checkbox" id="wSms"'+(W.sms?' checked':'')+'><span><b>Text me specials, events and offers from Don Jose\'s Mexican Grill.</b> Not required to book. Message and data rates may apply. Message frequency varies. Reply STOP to cancel, HELP for help. <a href="#" onclick="return false">Privacy Policy</a> · <a href="#" onclick="return false">Terms</a></span></label>';
   }
-  const est=W.guests*p.price;
+  const est=wEst();
   h+='<div class="err" id="wErr">'+esc(W.err)+'</div><div class="fbar"><div class="est"><small>Estimated total</small><b id="estN">'+money0(lastEst||est)+'</b><span id="estT">'+estText()+'</span></div><div class="bt">'+(s>1?'<button class="btn btn-g" id="wBack">Back</button>':'')+'<button class="btn btn-r" id="wNext">'+(s<3?'Next':'Send request')+ARW+'</button></div></div>';
   el.innerHTML=h;
   tweenEst(est);
@@ -1538,18 +1594,18 @@ function renderWizard(){
 let tw;
 function tweenEst(to){const el=document.getElementById('estN');if(!el)return;const from=lastEst||to;lastEst=to;if(RM()||from===to){el.textContent=money0(to);return}cancelAnimationFrame(tw);const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/450),e=1-(1-k)**3;el.textContent=money0(from+(to-from)*e);if(k<1)tw=requestAnimationFrame(f)};tw=requestAnimationFrame(f)}
 function gp(){const f=S.site.form;return f.max>f.min?(W.guests-f.min)/(f.max-f.min)*100:100}
-function updGuests(){const p=pkg(W.pkg);const g=document.getElementById('gnum');if(g)g.textContent=W.guests;const r=document.getElementById('wR');if(r){r.value=W.guests;r.style.setProperty('--p',gp()+'%')}const pp=document.getElementById('ppl');if(pp)pp.innerHTML=people();const et=document.getElementById('estT');if(et)et.textContent=estText();tweenEst(W.guests*p.price)}
+function updGuests(){const ks=Object.keys(W.menu).filter(k=>W.menu[k]>0);if(S.site.mix===false||ks.length<=1){const k=ks[0]||W.pkg;W.menu={[k]:W.guests}}const g=document.getElementById('gnum');if(g)g.textContent=W.guests;const r=document.getElementById('wR');if(r){r.value=W.guests;r.style.setProperty('--p',gp()+'%')}const pp=document.getElementById('ppl');if(pp)pp.innerHTML=people();const et=document.getElementById('estT');if(et)et.textContent=estText();if(document.getElementById('cov'))updMenu();else tweenEst(wEst())}
 function readW(){const v=id=>{const e=document.getElementById(id);return e?e.value:null};
   if(W.step===1){const d=v('wDate');if(d!==null)W.date=d||W.date;W.time=v('wTime')??W.time}
   if(W.step===3&&document.getElementById('wName')){W.name=v('wName').trim();W.phone=v('wPhone').trim();W.email=v('wEmail').trim();W.notes=v('wNotes').trim();W.company=v('wCompany').trim();W.heard=v('wHeard');W.sms=document.getElementById('wSms').checked}
   if(W.step===1&&document.getElementById('wDur'))W.dur=v('wDur');if(W.step===2&&document.getElementById('wBudget'))W.budget=v('wBudget')}
 function nextW(){readW();W.err='';
   if(W.step===1){if(!W.occ)W.err='Pick an occasion.';else if(!W.date)W.err='Pick a date.';else if(W.date<iso(addD(today(),S.site.form.notice)))W.err=S.site.form.notice?'Please book at least '+S.site.form.notice+' day'+(S.site.form.notice>1?'s':'')+' ahead.':'Pick a date from today on.'}
-  if(W.step===2){const f=S.site.form;if(!(W.guests>=f.min&&W.guests<=f.max))W.err='Parties are '+f.min+' to '+f.max+' guests. For anything else, give us a call.'}
+  if(W.step===2&&!wTot())W.err='Pick at least one party menu.';else if(W.step===2){const f=S.site.form;if(!(W.guests>=f.min&&W.guests<=f.max))W.err='Parties are '+f.min+' to '+f.max+' guests. For anything else, give us a call.'}
   if(W.step===3){if(W.name.length<2)W.err='Add your name.';else if(W.phone.replace(/\D/g,'').length<10)W.err='Add a phone number so we can confirm.';else if(S.site.form.emailReq&&!/^\S+@\S+\.\S+$/.test(W.email))W.err='Add your email address.';else if(S.site.form.notesReq&&W.notes.length<2)W.err='Tell us a little about your party.'}
   if(W.err){renderWizard();return}
   if(W.step<3){W.step++;renderWizard();scrollCard();return}
-  const b={id:uid(),kind:W.kind,occ:W.occ,date:W.date,time:W.time,guests:W.guests,pkg:W.pkg,name:W.name,phone:W.phone,email:W.email,notes:W.notes,company:W.company,dur:W.dur,budget:W.budget,heard:W.heard,sms:W.sms,status:'new',created:Date.now()};
+  const b={id:uid(),kind:W.kind,occ:W.occ,date:W.date,time:W.time,guests:W.guests,pkg:W.pkg,menu:Object.fromEntries(Object.entries(W.menu).filter(([k,q])=>q>0)),name:W.name,phone:W.phone,email:W.email,notes:W.notes,company:W.company,dur:W.dur,budget:W.budget,heard:W.heard,sms:W.sms,status:'new',created:Date.now()};
   S.bookings.push(b);W.done=b;save();
   setTimeout(()=>{scrollCard();confetti()},40);
 }
@@ -1558,7 +1614,7 @@ function confetti(el){if(RM())return;el=el||document.getElementById('wizard');co
 function gcal(b,cust){const p=pkg(b.pkg),[h,m]=b.time.split(':').map(Number),st=parseD(b.date);st.setHours(h,m);const en=new Date(st.getTime()+(Number(b.dur)||2)*36e5);
   const f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
   const text=cust?"Party at Don Jose's: "+b.occ:'Party: '+b.occ+' for '+b.guests+' ('+b.name+')';
-  const det=b.guests+' guests, '+p.name+(b.kind==='catering'?', catering to go':'');
+  const det=b.guests+' guests, '+mTxt(b)+(b.kind==='catering'?', catering to go':'');
   return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(text)+'&dates='+f(st)+'/'+f(en)+'&details='+encodeURIComponent(det)+'&location='+encodeURIComponent('2006 S Parsons Ave, Seffner, FL 33584')}
 
 /* ---------- owner ---------- */
@@ -1610,9 +1666,9 @@ function gEvt(b){const p=pkg(b.pkg),[h,m]=b.time.split(':').map(Number),st=parse
   const f=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes())+':00';
   const tag=b.status==='confirmed'?'Party':'Party request';
   return {summary:tag+': '+b.occ+' for '+b.guests+' ('+b.name+')',startTime:f(st),endTime:f(en),location:"Don Jose's Mexican Grill, 2006 S Parsons Ave, Seffner, FL 33584",
-    description:'Status: '+(b.status==='confirmed'?'Confirmed':'New request, not confirmed yet')+'\nGuests: '+b.guests+'\nParty menu: '+p.name+' ($'+p.price+' per guest, about $'+(b.guests*p.price)+')\nContact: '+b.name+', '+b.phone+(b.email?', '+b.email:'')+(b.company?'\nCompany: '+b.company:'')+(b.notes?'\nRequests: '+b.notes:'')+'\n\nAdded from the Don Jose\'s party calendar.',
+    description:'Status: '+(b.status==='confirmed'?'Confirmed':'New request, not confirmed yet')+'\nGuests: '+b.guests+'\nParty menu: '+mTxt(b)+' (about $'+bEst(b)+')\nContact: '+b.name+', '+b.phone+(b.email?', '+b.email:'')+(b.company?'\nCompany: '+b.company:'')+(b.notes?'\nRequests: '+b.notes:'')+'\n\nAdded from the Don Jose\'s party calendar.',
     colorId:b.status==='confirmed'?'10':'6',notificationLevel:'NONE'}}
-const gSig=b=>[b.date,b.time,b.guests,b.status,b.pkg,b.name].join('|');
+const gSig=b=>[b.date,b.time,b.guests,b.status,b.pkg,b.name,JSON.stringify(b.menu||'')].join('|');
 let gBusy=false,gAgain=false;
 async function gSync(opts){if(!G.on)return;if(G.link&&!MCP)return gLinkSync(opts);if(!MCP)return;if(gBusy){gAgain=true;return}gBusy=true;gAgain=false;G.err='';let made=0;
   try{
@@ -1655,16 +1711,16 @@ function gBadge(){
 function bks(){const q=cq.trim().toLowerCase();return S.bookings.filter(b=>(filt==='all'||b.status===filt)&&(!q||(b.name+' '+b.occ).toLowerCase().includes(q)))}
 const stLbl=st=>st==='new'?'New':st==='confirmed'?'Confirmed':'Declined';
 function evChip(b){return '<button class="ev2 '+b.status+(b.id===selId?' sel':'')+(popIds.has(b.id)?' pop':'')+'" data-bk="'+b.id+'"><span><b>'+fmtT(b.time).replace(':00','')+'</b> '+esc(sName(b.name))+'</span><small>'+b.guests+' guests, '+esc(b.occ)+'</small></button>'}
-function attCard(b){const d=parseD(b.date),p=pkg(b.pkg);return '<div class="att'+(popIds.has(b.id)?' pop':'')+'"><div class="attd"><small>'+d.toLocaleDateString('en-US',{month:'short'})+'</small><b>'+d.getDate()+'</b><span>'+d.toLocaleDateString('en-US',{weekday:'short'})+'</span></div><div class="atti"><b>'+esc(b.name)+'</b><span>'+esc(b.occ)+', '+b.guests+' guests at '+fmtT(b.time)+'</span><span>'+esc(p.name)+', <span class="est" style="display:inline">'+money0(b.guests*p.price)+' est.</span></span></div><div class="atta"><button class="btn btn-p" data-qid="'+b.id+'" data-qst="confirmed">Confirm</button><button class="btn btn-g" data-qid="'+b.id+'" data-qst="declined">Decline</button><button class="btn btn-g" data-bk="'+b.id+'">Details</button></div></div>'}
-function aCard(b){const p=pkg(b.pkg);return '<button class="acard '+b.status+(popIds.has(b.id)?' pop':'')+'" data-bk="'+b.id+'"><span class="r1"><span class="tm">'+fmtT(b.time)+'</span><span class="st '+b.status+'">'+stLbl(b.status)+'</span></span><b class="nm">'+esc(b.name)+'</b><span>'+esc(b.occ)+', '+b.guests+' guests</span><span>'+esc(p.name)+', '+money0(b.guests*p.price)+' est.</span></button>'}
+function attCard(b){const d=parseD(b.date),p=pkg(b.pkg);return '<div class="att'+(popIds.has(b.id)?' pop':'')+'"><div class="attd"><small>'+d.toLocaleDateString('en-US',{month:'short'})+'</small><b>'+d.getDate()+'</b><span>'+d.toLocaleDateString('en-US',{weekday:'short'})+'</span></div><div class="atti"><b>'+esc(b.name)+'</b><span>'+esc(b.occ)+', '+b.guests+' guests at '+fmtT(b.time)+'</span><span>'+esc(mTxt(b))+', <span class="est" style="display:inline">'+money0(bEst(b))+' est.</span></span></div><div class="atta"><button class="btn btn-p" data-qid="'+b.id+'" data-qst="confirmed">Confirm</button><button class="btn btn-g" data-qid="'+b.id+'" data-qst="declined">Decline</button><button class="btn btn-g" data-bk="'+b.id+'">Details</button></div></div>'}
+function aCard(b){const p=pkg(b.pkg);return '<button class="acard '+b.status+(popIds.has(b.id)?' pop':'')+'" data-bk="'+b.id+'"><span class="r1"><span class="tm">'+fmtT(b.time)+'</span><span class="st '+b.status+'">'+stLbl(b.status)+'</span></span><b class="nm">'+esc(b.name)+'</b><span>'+esc(b.occ)+', '+b.guests+' guests</span><span>'+esc(mTxt(b))+', '+money0(bEst(b))+' est.</span></button>'}
 function detailHTML(sel){const p=pkg(sel.pkg);
   return '<div class="det"><button class="back" id="detBack">&#8249; Back to '+esc(dayLabel(sel.date))+'</button><div><span class="st '+sel.status+'">'+(sel.status==='new'?'New request':stLbl(sel.status))+'</span></div><h3 class="disp">'+esc(sel.name)+'</h3><span class="stepl">'+esc(sel.occ)+', party at the restaurant</span>'+
-  '<dl><dt>When</dt><dd>'+fmtD(sel.date)+' at '+fmtT(sel.time)+'</dd><dt>Guests</dt><dd>'+sel.guests+'</dd><dt>Package</dt><dd>'+esc(p.name)+'</dd><dt>Estimate</dt><dd>'+money(sel.guests*p.price)+'</dd><dt>Phone</dt><dd><a href="tel:'+esc(sel.phone.replace(/[^\d+]/g,''))+'">'+esc(sel.phone)+'</a></dd>'+(sel.email?'<dt>Email</dt><dd>'+esc(sel.email)+'</dd>':'')+(sel.company?'<dt>Company</dt><dd>'+esc(sel.company)+'</dd>':'')+(sel.dur?'<dt>Length</dt><dd>'+(sel.dur==='4'?'4+ hours':sel.dur+' hour'+(sel.dur==='1'?'':'s'))+'</dd>':'')+(sel.budget?'<dt>Budget</dt><dd>'+esc(sel.budget)+' per person</dd>':'')+(sel.notes?'<dt>Requests</dt><dd>'+esc(sel.notes)+'</dd>':'')+(sel.heard?'<dt>Found us</dt><dd>'+esc(sel.heard)+'</dd>':'')+'<dt>Texts</dt><dd>'+(sel.sms?'OK to text offers':'No marketing texts')+'</dd></dl>'+
+  '<dl><dt>When</dt><dd>'+fmtD(sel.date)+' at '+fmtT(sel.time)+'</dd><dt>Guests</dt><dd>'+sel.guests+'</dd><dt>Menu</dt><dd>'+esc(mTxt(sel))+'</dd><dt>Estimate</dt><dd>'+money(bEst(sel))+'</dd><dt>Phone</dt><dd><a href="tel:'+esc(sel.phone.replace(/[^\d+]/g,''))+'">'+esc(sel.phone)+'</a></dd>'+(sel.email?'<dt>Email</dt><dd>'+esc(sel.email)+'</dd>':'')+(sel.company?'<dt>Company</dt><dd>'+esc(sel.company)+'</dd>':'')+(sel.dur?'<dt>Length</dt><dd>'+(sel.dur==='4'?'4+ hours':sel.dur+' hour'+(sel.dur==='1'?'':'s'))+'</dd>':'')+(sel.budget?'<dt>Budget</dt><dd>'+esc(sel.budget)+' per person</dd>':'')+(sel.notes?'<dt>Requests</dt><dd>'+esc(sel.notes)+'</dd>':'')+(sel.heard?'<dt>Found us</dt><dd>'+esc(sel.heard)+'</dd>':'')+'<dt>Texts</dt><dd>'+(sel.sms?'OK to text offers':'No marketing texts')+'</dd></dl>'+
   '<div class="acts">'+(sel.status!=='confirmed'?'<button class="btn btn-p" data-stat="confirmed">Confirm</button>':'<button class="btn btn-g" data-stat="new">Mark as new</button>')+(sel.status!=='declined'?'<button class="btn btn-g" data-stat="declined">Decline</button>':'<button class="btn btn-g" data-stat="new">Restore</button>')+'</div>'+
   (G.map[sel.id]?'<p class="gon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>On your Google Calendar</p>':(G.on&&sel.status!=='declined'?'<button class="btn btn-g" data-gone="'+sel.id+'" style="margin-top:12px;width:100%">Add to my Google Calendar</button>':'<a class="gcal" target="_blank" rel="noopener" href="'+gcal(sel)+'"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Open in Google Calendar</a>'))+'</div>'}
 function partiesHTML(nNew){
   const ti=iso(today()),up=upcoming().filter(b=>b.status!=='declined').sort(byDT);
-  const guests=up.reduce((a,b)=>a+b.guests,0),rev=up.reduce((a,b)=>a+b.guests*pkg(b.pkg).price,0),nx=up[0];
+  const guests=up.reduce((a,b)=>a+b.guests,0),rev=up.reduce((a,b)=>a+bEst(b),0),nx=up[0];
   const news=upcoming().filter(b=>b.status==='new').sort(byDT);
   let h=head('Party calendar','Every request from the website lands here automatically. Bookings shown are sample data.')+gBadge();
   h+='<div class="att-wrap"><div class="att-h">Needs your answer <span class="pill">'+news.length+'</span></div>'+(news.length?'<div class="atts">'+news.map(attCard).join('')+'</div>':'<div class="allgood"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12l4 4 10-10"/></svg>You\'re all caught up. No new party requests.</div>')+'</div>';
@@ -1682,7 +1738,7 @@ function partiesHTML(nNew){
     if(!wkStart){const t=parseD(selDay);wkStart=addD(t,-t.getDay())}
     title=fShort(wkStart)+' to '+fShort(addD(wkStart,6));body='<div class="wk">';
     for(let i=0;i<7;i++){const d=addD(wkStart,i),ds=iso(d),ev=L.filter(b=>b.date===ds).sort(byT),g=ev.filter(b=>b.status!=='declined').reduce((a,b)=>a+b.guests,0);
-      body+='<div class="wrow'+(ds===ti?' today':'')+(ds<ti?' past':'')+(ds===selDay?' sel':'')+'" data-day="'+ds+'" tabindex="0" role="button"><div class="wday"><small>'+d.toLocaleDateString('en-US',{weekday:'long'})+'</small><b>'+d.toLocaleDateString('en-US',{month:'short'})+' '+d.getDate()+'</b>'+(g?'<span>'+g+' guests</span>':'')+'</div>'+(ev.length?'<div class="wcards">'+ev.map(b=>{const p=pkg(b.pkg);return '<button class="wcard '+b.status+'" data-bk="'+b.id+'"><span class="r1"><span class="t">'+fmtT(b.time)+'</span><span class="st '+b.status+'">'+stLbl(b.status)+'</span></span><span class="nm">'+esc(b.name)+'</span><span>'+esc(b.occ)+', '+b.guests+' guests</span><span>'+esc(p.name)+'</span></button>'}).join('')+'</div>':'<span class="wempty">No parties</span>')+'</div>'}
+      body+='<div class="wrow'+(ds===ti?' today':'')+(ds<ti?' past':'')+(ds===selDay?' sel':'')+'" data-day="'+ds+'" tabindex="0" role="button"><div class="wday"><small>'+d.toLocaleDateString('en-US',{weekday:'long'})+'</small><b>'+d.toLocaleDateString('en-US',{month:'short'})+' '+d.getDate()+'</b>'+(g?'<span>'+g+' guests</span>':'')+'</div>'+(ev.length?'<div class="wcards">'+ev.map(b=>{const p=pkg(b.pkg);return '<button class="wcard '+b.status+'" data-bk="'+b.id+'"><span class="r1"><span class="t">'+fmtT(b.time)+'</span><span class="st '+b.status+'">'+stLbl(b.status)+'</span></span><span class="nm">'+esc(b.name)+'</span><span>'+esc(b.occ)+', '+b.guests+' guests</span><span>'+esc(mTxt(b))+'</span></button>'}).join('')+'</div>':'<span class="wempty">No parties</span>')+'</div>'}
     body+='</div>';
   }else{
     title='All upcoming';const U=L.filter(b=>b.date>=ti).sort(byDT),ds=[...new Set(U.map(b=>b.date))];
@@ -1769,12 +1825,17 @@ function wsEditor(){const c=S.site,tm=[];for(let m=360;m<=1320;m+=30)tm.push([pa
    '<div class="two"><div>'+wsField('form.start','Earliest party time','select',tm)+'</div><div>'+wsField('form.end','Latest party time','select',tm)+'</div></div>'+
    '<label class="fl">Required fields</label><div class="req2"><label class="sw"><input type="checkbox" checked disabled><span>Name</span></label><label class="sw"><input type="checkbox" checked disabled><span>Phone</span></label>'+wsTog('form.emailReq','Email')+wsTog('form.notesReq','Party details')+'</div>'+
    '<label class="fl">Occasions customers can pick</label><div class="occs">'+c.form.occ.map((o,k)=>'<span>'+esc(o)+'<button data-occx="'+k+'" aria-label="Remove '+esc(o)+'">&times;</button></span>').join('')+'</div><div class="occadd"><input id="occNew" placeholder="Add an occasion, like Quinceañera"><button class="btn btn-g" id="occAdd">Add</button></div></div>'
+  +'<div class="wsec" data-sec="parties" id="sec-menus"><div class="hd"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v8a3 3 0 0 0 3 3v7M7 3v6M10 3v8a3 3 0 0 1-3 3M17 21V3c-2 1-3 4-3 8h3"/></svg></span><h3>Party menus<small>What groups can order, priced per guest.</small></h3></div>'
+  +'<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 4px;padding:12px 14px;background:var(--sand);border-radius:14px"><span><b style="font-size:15px;display:block">Let guests mix menus</b><small style="color:var(--soft);font-size:13px">Customers choose how many guests get each menu, like 12 taco bar and 8 fajitas.</small></span>'+wsTog('mix',S.site.mix!==false?'On':'Off')+'</div>'
+  +'<div class="pklist">'+S.site.pkgs.map((p,i)=>'<div class="pkrow'+(p.on===false?' off':'')+'"><div class="pkimg"><img src="'+img(p.img)+'" alt=""><select data-pkimg="'+i+'" aria-label="Photo">'+WSIMGS.map(n=>'<option value="'+n+'"'+(n===p.img?' selected':'')+'>'+n.replace(/-/g,' ')+'</option>').join('')+'</select></div><div class="pkf"><input data-pkf="'+i+'.name" value="'+esc(p.name)+'" aria-label="Menu name"><div class="pkpr"><span>$</span><input data-pkf="'+i+'.price" type="number" min="0" step="0.5" inputmode="decimal" value="'+p.price+'" aria-label="Price per guest"><em>per guest</em></div><input class="pkd" data-pkf="'+i+'.desc" value="'+esc(p.desc)+'" aria-label="What is included" placeholder="What\'s included"></div><div class="pka"><label class="sw green" title="Show on website"><input type="checkbox" data-pkon="'+i+'"'+(p.on!==false?' checked':'')+'><span></span></label><button class="pkb" data-pkup="'+i+'" aria-label="Move up"'+(i?'':' disabled')+'>&#8593;</button><button class="pkb" data-pkx="'+i+'" aria-label="Delete menu">&times;</button></div></div>').join('')+'</div>'
+  +'<button class="btn btn-g" id="pkAdd" style="margin-top:12px;min-height:44px;font-size:14px">+ Add a party menu</button>'
+  +'<div class="gl" style="opacity:.55;pointer-events:none;margin-top:16px"><label class="fl">Minimum per menu</label><input value="—" disabled></div></div>'
   +'<div class="wsec g" data-sec="top" id="sec-look"><div class="hd"><span class="ic g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="10" r="1"/></svg></span><h3>Look &amp; feel<small>Colors and fonts used across the whole site.</small></h3></div><div class="gl"><label class="fl">Main color</label><div class="swatches"><i style="background:#E4141B" class="on"></i><i style="background:#1F8A4C"></i><i style="background:#FFB81C"></i><i style="background:#2B4C7E"></i><i style="background:#6B3FA0"></i></div><label class="fl">Headline font</label><select disabled><option>Anton</option></select></div><button class="btn btn-p off" style="margin-top:14px;min-height:44px;font-size:14px">Apply</button></div>'
   +'<div class="wsec g" data-sec="top" id="sec-order"><div class="hd"><span class="ic g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h3>Page sections<small>Choose what shows on the homepage and in what order.</small></h3></div><div class="gl seclist"><div><span>&#8942;&#8942;</span>Specials<b>—</b></div><div><span>&#8942;&#8942;</span>House favorites<b>—</b></div><div><span>&#8942;&#8942;</span>Menu<b>—</b></div><div><span>&#8942;&#8942;</span>Reviews<b>—</b></div><div><span>&#8942;&#8942;</span>Parties<b>—</b></div></div></div>'
   +'<div class="wsec g" data-sec="top" id="sec-seo"><div class="hd"><span class="ic g"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg></span><h3>Google &amp; sharing<small>How the site looks in search results and when shared.</small></h3></div><div class="gl"><label class="fl">Page title</label><input value="—" disabled><label class="fl">Description</label><textarea disabled>—</textarea><label class="fl">Share image</label><input value="No image selected" disabled></div><button class="btn btn-p off" style="margin-top:14px;min-height:44px;font-size:14px">Save</button></div>';
 }
 function prevPane(){return '<div class="wsprev"><div class="wsbar"><b><span class="live"></span>Live preview</b><div class="seg"><button data-pv="phone" class="'+(pv==='phone'?'on':'')+'">Phone</button><button data-pv="desktop" class="'+(pv==='desktop'?'on':'')+'">Desktop</button></div></div><div class="pvwrap '+pv+'" id="pvwrap"><div class="frame"><iframe id="wsPrev" title="Live website preview" src="index.html#preview"></iframe></div></div><div class="pvcap"><span>What your customers see right now</span></div></div>'}
-function webHTML(){return head('Website','Change what customers see. Every change goes live the moment you make it.')+'<div class="wsnav"><span class="wsst"><span class="live"></span>Live <small>Every change is published instantly</small></span><button class="chip" data-wsj="pop">Pop-up</button><button class="chip" data-wsj="top">Homepage</button><button class="chip" data-wsj="parties">Party form</button><button class="chip dim" data-wsj="look">Look &amp; feel</button><button class="chip dim" data-wsj="seo">Google</button><a class="chip" href="index.html" target="_blank" rel="noopener">View site &#8599;</a></div><div class="wsgrid" data-pane="web"><div class="wsed" id="wsed">'+wsEditor()+'</div>'+prevPane()+'</div>'}
+function webHTML(){return head('Website','Change what customers see. Every change goes live the moment you make it.')+'<div class="wsnav"><span class="wsst"><span class="live"></span>Live <small>Every change is published instantly</small></span><button class="chip" data-wsj="pop">Pop-up</button><button class="chip" data-wsj="top">Homepage</button><button class="chip" data-wsj="parties">Party form</button><button class="chip" data-wsj="menus">Party menus</button><button class="chip dim" data-wsj="look">Look &amp; feel</button><button class="chip dim" data-wsj="seo">Google</button><a class="chip" href="index.html" target="_blank" rel="noopener">View site &#8599;</a></div><div class="wsgrid" data-pane="web"><div class="wsed" id="wsed">'+wsEditor()+'</div>'+prevPane()+'</div>'}
 function prevOnLoad(){const f=document.getElementById('wsPrev');if(f&&!f.dataset.hooked){f.dataset.hooked='1';f.addEventListener('load',()=>{setTimeout(()=>{if(oTab==='menu')prevMsg({djmenu:eMenu});},400)})}}
 function fitPrev(){prevOnLoad();const w=document.getElementById('pvwrap');if(!w)return;const k=Math.min(.62,(w.clientWidth-2)/1280);w.style.setProperty('--k',k.toFixed(3))}
 let fitRO=null;
@@ -1850,7 +1911,12 @@ document.addEventListener('click',e=>{
   if(d.occ){readW();W.occ=d.occ;W.err='';renderWizard();return}
   if(d.date){readW();W.date=d.date;W.err='';const sc=document.getElementById('dates').scrollLeft;renderWizard();document.getElementById('dates').scrollLeft=sc;return}
   if(d.g){W.guests=Math.max(S.site.form.min,Math.min(S.site.form.max,W.guests+Number(d.g)));updGuests();return}
-  if(d.pkg){W.pkg=d.pkg;renderWizard();return}
+  if(d.pkg){W.pkg=d.pkg;W.menu={[d.pkg]:W.guests};renderWizard();return}
+  if(d.mq){const q=Math.max(0,Math.min(S.site.form.max,(Number(W.menu[d.mq])||0)+Number(d.d)));W.menu[d.mq]=q;updMenu();return}
+  if(d.pkfill){const k=d.pkfill,cur=Number(W.menu[k])||0;if(cur){W.menu[k]=0}else{const left=W.guests-wTot();W.menu[k]=left>0?left:1}updMenu();return}
+  if(d.pkx!=null){snap();const i=Number(d.pkx);if(S.site.pkgs.length<=1){toast('Keep at least one party menu');return}S.site.pkgs.splice(i,1);save();prevMsg({djgo:'parties'});return}
+  if(t.id==='pkAdd'){snap();S.site.pkgs.push({id:'m'+uid(),name:'New party menu',price:15,img:'chimis',desc:'What\'s included',on:true});save();prevMsg({djgo:'parties'});setTimeout(()=>{const r=document.querySelectorAll('.pkrow');const l=r[r.length-1];if(l){l.scrollIntoView({block:'center'});const n=l.querySelector('[data-pkf$=".name"]');if(n){n.focus();n.select()}}},60);return}
+  if(d.pkup!=null){snap();const i=Number(d.pkup);if(i>0){const a=S.site.pkgs;[a[i-1],a[i]]=[a[i],a[i-1]];save();prevMsg({djgo:'parties'})}return}
   if(t.id==='wNext'){nextW();return}
   if(t.id==='wBack'){readW();W.err='';W.step--;renderWizard();scrollCard();return}
   if(t.id==='wAgain'){resetW();renderWizard();return}
@@ -1862,7 +1928,7 @@ document.addEventListener('click',e=>{
   if(d.qid){const b=S.bookings.find(x=>x.id===d.qid);if(b){snap();b.status=d.qst;popIds=new Set();save();toast(d.qst==='confirmed'?'Confirmed. '+b.name+' is locked in.':'Declined '+b.name+'\'s request',['Undo',undo])}return}
   if(d.pv){pv=d.pv;document.querySelectorAll('[data-pv]').forEach(x=>x.classList.toggle('on',x.dataset.pv===pv));const w=document.getElementById('pvwrap');if(w){w.className='pvwrap '+pv;fitPrev();setTimeout(()=>prevMsg({djgo:lastGo}),350)}return}
   if(d.wsimg!=null){snap();S.site.popup.img=d.wsimg;save();prevMsg({djpop:1});return}
-  if(d.wsj){const el=document.getElementById('sec-'+d.wsj);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});if(['pop','top','parties'].includes(d.wsj)){if(d.wsj==='pop'){prevMsg({djgo:'top'});prevMsg({djpop:1})}else{prevMsg({djpop:0});prevMsg({djgo:d.wsj})}}}return}
+  if(d.wsj){const el=document.getElementById('sec-'+d.wsj);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});if(d.wsj==='menus')prevMsg({djgo:'parties'});if(['pop','top','parties'].includes(d.wsj)){if(d.wsj==='pop'){prevMsg({djgo:'top'});prevMsg({djpop:1})}else{prevMsg({djpop:0});prevMsg({djgo:d.wsj})}}}return}
   if(t.id==='wsShowPop'){if(!S.site.popup.on){toast('Turn the pop-up on first')}else{prevMsg({djgo:'top'});prevMsg({djpop:1})}return}
   if(d.occx){snap();S.site.form.occ.splice(Number(d.occx),1);save();prevMsg({djgo:'parties'});return}
   if(t.id==='occAdd'){const i=document.getElementById('occNew'),v=i.value.trim();if(v&&!S.site.form.occ.includes(v)){snap();S.site.form.occ.push(v);save();prevMsg({djgo:'parties'});toast('Added '+v+' to the form')}return}
@@ -1887,6 +1953,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset&&t.dataset.pkon!=null){snap();const p=S.site.pkgs[Number(t.dataset.pkon)];p.on=t.checked;if(!S.site.pkgs.some(x=>x.on!==false)){p.on=true;toast('Keep at least one menu showing');}save();prevMsg({djgo:'parties'});return}
+  if(t.dataset&&t.dataset.pkimg!=null){snap();S.site.pkgs[Number(t.dataset.pkimg)].img=t.value;save();prevMsg({djgo:'parties'});return}
+  if(t.dataset&&t.dataset.pkf){save();return}
   if(t.dataset&&t.dataset.stubbtn){t.checked=!t.checked;toast('This part is still being set up.');return}
   const row=t.closest('.erow');
   if(row&&(t.dataset.f||t.dataset.op!=null)){const m=S.menu.find(x=>x.id===row.dataset.id);if(!m)return;snap();
@@ -1913,6 +1982,8 @@ document.addEventListener('input',e=>{
   if(t.dataset&&t.dataset.ws&&t.type!=='checkbox'&&t.tagName!=='SELECT'){let v=t.value;if(t.type==='number'){v=parseInt(v);if(isNaN(v))return}setWS(t.dataset.ws,v);if(t.dataset.ws.startsWith('form.')){const f=S.site.form;if(f.min<1)f.min=1;if(f.max<f.min)return}clearTimeout(wsT);wsT=setTimeout(sync,150);return}
   if(t.id==='meQ'){meq=t.value;renderOwner();const q=document.getElementById('meQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}return}
   if(t.id==='calQ'){cq=t.value;renderOwner();const q=document.getElementById('calQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}return}
+if(e.target.classList&&e.target.classList.contains('mqin')){W.menu[e.target.dataset.mid]=Math.max(0,Math.min(S.site.form.max,parseInt(e.target.value)||0));updMenu();return}
+if(e.target.dataset&&e.target.dataset.pkf){const [i,f]=e.target.dataset.pkf.split('.'),p=S.site.pkgs[Number(i)];if(!p)return;let v=e.target.value;if(f==='price'){v=parseFloat(v);if(isNaN(v)||v<0)return}p[f]=v;clearTimeout(wsT);wsT=setTimeout(sync,150);return}
 if(e.target.id==='wR'){W.guests=Number(e.target.value);updGuests()}if(e.target.id==='mSearch'){mq=e.target.value;renderMenu()}});
 ov.addEventListener('click',closeAll);
 document.getElementById('cForm').addEventListener('submit',e=>{e.preventDefault();toast('Online catering requests aren\'t available yet. Call (813) 661-4390.')});
