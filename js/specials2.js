@@ -1,0 +1,38 @@
+/* ===== specials2: specials with a real weekly schedule ===== */
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],DNL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function dayRun(days){const s=[...days].sort((a,b)=>a-b);if(s.length===7)return 'Every day';if(s.join()==='1,2,3,4,5')return 'Weekdays';if(s.join()==='0,6')return 'Weekends';
+  if(s.length===1)return DNL[s[0]]+'s';
+  const r=[0,5,6].every(d=>s.includes(d))&&s.length===3?'Fri to Sun':null;if(r)return r;
+  let run=true;for(let i=1;i<s.length;i++)if(s[i]!==s[i-1]+1)run=false;if(run&&s.length>2)return DN[s[0]]+' to '+DN[s[s.length-1]];return s.map(d=>DN[d]).join(', ')}
+const hm=t=>{const [h,m]=String(t||'0:0').split(':').map(Number);return h*60+(m||0)};
+function spWhen(s){if(!s.days)return s.tag||'';const d=dayRun(s.days);return d+(s.allDay?', all day':', '+fmtT(s.start).replace(':00','')+' to '+fmtT(s.end).replace(':00',''))}
+function spLive(s,at){at=at||new Date();if(!s.on)return false;if(s.until&&iso(at)>s.until)return false;if(s.days&&!s.days.includes(at.getDay()))return false;if(!s.allDay&&s.days){const m=at.getHours()*60+at.getMinutes();if(m<hm(s.start)||m>hm(s.end))return false}return true}
+function spToday(s){const n=new Date();return s.on&&(!s.until||iso(n)<=s.until)&&(!s.days||s.days.includes(n.getDay()))}
+window.renderSpecials=function(){
+  const el=document.getElementById('spList');if(!el)return;
+  const on=S.specials.filter(s=>s.on&&(!s.until||iso(today())<=s.until)).sort((a,b)=>spToday(b)-spToday(a));
+  if(!on.length){el.innerHTML='<div class="spempty"><h3 class="disp">'+esc(S.site.spEmpty.t)+'</h3><p>'+esc(S.site.spEmpty.p)+'</p></div>';return}
+  el.innerHTML=on.map((s,k)=>{const [d,c]=Number(s.price).toFixed(2).split('.'),td=spToday(s),now=spLive(s);
+    return '<article class="tk'+(td?' today':'')+'"><div class="phw"><div class="ph"><img src="'+img(esc(s.img))+'" alt=""><span class="tagp"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>'+esc(spWhen(s))+'</span>'+(td?'<span class="sptoday"><i></i>'+(now?'On now':'Today')+'</span>':'')+'</div><div class="price-stamp"><span>$'+esc(d)+'<small>'+esc(c)+'</small></span></div></div><div class="perf"><i></i><i></i></div><div class="b"><span class="kick">'+KICKS[k%3]+'</span><h3>'+esc(s.title)+'</h3><p>'+esc(s.desc)+'</p><div class="f">'+(s.orderable!==false&&S.accepting?'<button class="btn" data-spadd="'+s.id+'">Add to order'+ARW+'</button><small>'+(td?'Order for pickup today':'Pickup or dine-in')+'</small>':'<small>Dine-in special. Ask your server.</small>')+'</div></div></article>'}).join('')};
+/* owner editor */
+window.spEdHTML=function(){
+  const live=S.specials.filter(s=>s.on).length,tdy=S.specials.filter(spToday).length;
+  return head('Specials','Set what runs and when. Specials switch themselves on and off on the website by day and time.','<button class="btn btn-p" id="addSp">+ New special</button>')+
+  '<div class="stats s3"><div class="stat"><small>Showing on the website</small><b>'+live+'</b></div><div class="stat'+(tdy?' hot':'')+'"><small>Running today, '+DNL[new Date().getDay()]+'</small><b>'+tdy+'</b></div><div class="stat"><small>Orderable online</small><b>'+S.specials.filter(s=>s.on&&s.orderable!==false).length+'</b></div></div>'+
+  '<div class="spgrid">'+S.specials.map(s=>{const td=spToday(s);return '<div class="spe'+(s.on?'':' off')+'" data-sid="'+s.id+'"><div class="spimg"><img src="'+img(esc(s.img))+'" alt="">'+(s.on?(td?'<span class="spst on"><i></i>Running today</span>':'<span class="spst">Next: '+esc(nextRun(s))+'</span>'):'<span class="spst off">Hidden</span>')+'</div><div class="b"><div class="lbl">Photo</div><div class="pics">'+IMGS.map(n=>'<button class="'+(n===s.img?'on':'')+'" data-pic="'+n+'" aria-label="Use photo '+n+'"><img src="'+img(n)+'" alt=""></button>').join('')+'</div>'+
+    '<input aria-label="Special name" data-sf="title" value="'+esc(s.title)+'" class="spt"><div class="money"><input aria-label="Price" type="number" step="0.01" min="0" data-sf="price" value="'+Number(s.price).toFixed(2)+'"></div><textarea aria-label="Description" data-sf="desc" rows="2">'+esc(s.desc)+'</textarea>'+
+    '<div class="lbl">Runs on</div><div class="dchips">'+DN.map((n,i)=>'<button class="'+(s.days.includes(i)?'on':'')+'" data-spday="'+i+'" aria-pressed="'+s.days.includes(i)+'">'+n[0]+'<span>'+n+'</span></button>').join('')+'</div>'+
+    '<div class="sprow"><label class="sw green"><input type="checkbox" data-spf="allDay"'+(s.allDay?' checked':'')+'><span>All day</span></label>'+(s.allDay?'':'<div class="sptime"><select data-spf="start" aria-label="Starts">'+tOpts(s.start)+'</select><span>to</span><select data-spf="end" aria-label="Ends">'+tOpts(s.end)+'</select></div>')+'</div>'+
+    '<div class="sprow"><span class="lbl" style="margin:0">Ends on</span><input type="date" data-spf="until" value="'+esc(s.until||'')+'" aria-label="Last day" style="max-width:190px;min-height:42px"><small class="muted">'+(s.until?'':'Runs until you turn it off')+'</small></div>'+
+    '<p class="spsum">'+esc(spWhen(s))+(s.until?', until '+fmtD(s.until):'')+'</p>'+
+    '<div class="f"><label class="sw green"><input type="checkbox" data-sf="on"'+(s.on?' checked':'')+'><span>'+(s.on?'Showing on site':'Hidden')+'</span></label><label class="sw"><input type="checkbox" data-spf="orderable"'+(s.orderable!==false?' checked':'')+'><span>Online orders</span></label><button class="ic" data-sdel="'+s.id+'" aria-label="Delete special"><svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button></div></div></div>'}).join('')+'</div>'+
+  '<div class="panel spemptyed"><b>When no specials are showing</b><p class="muted" style="margin:4px 0 10px">The website shows this message instead.</p><div class="two"><input data-spe="t" value="'+esc(S.site.spEmpty.t)+'" aria-label="Heading"><input data-spe="p" value="'+esc(S.site.spEmpty.p)+'" aria-label="Line under it"></div></div>'};
+function tOpts(v){let h='';for(let m=420;m<=1260;m+=30){const x=pad(m/60|0)+':'+pad(m%60);h+='<option value="'+x+'"'+(x===v?' selected':'')+'>'+fmtT(x)+'</option>'}return h}
+function nextRun(s){const n=new Date();for(let i=1;i<8;i++){const d=addD(n,i);if(s.days.includes(d.getDay())&&(!s.until||iso(d)<=s.until))return i===1?'tomorrow':DNL[d.getDay()]}return 'not scheduled'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spday]');if(!b)return;const s=S.specials.find(x=>x.id===b.closest('[data-sid]').dataset.sid);if(!s)return;const d=Number(b.dataset.spday);snap();
+  if(s.days.includes(d)){if(s.days.length===1){toast('A special needs at least one day');return}s.days=s.days.filter(x=>x!==d)}else s.days.push(d);save()});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.spf){const s=S.specials.find(x=>x.id===t.closest('[data-sid]').dataset.sid);if(!s)return;snap();const f=t.dataset.spf;
+  if(f==='allDay'||f==='orderable')s[f]=t.checked;else s[f]=t.value;if(!s.allDay&&hm(s.end)<=hm(s.start))s.end=pad(Math.min(21,(hm(s.start)/60|0)+3))+':00';save();return}
+  if(t.dataset&&t.dataset.spe){S.site.spEmpty[t.dataset.spe]=t.value.trim()||(t.dataset.spe==='t'?'We are updating our specials':'');save()}});
+/* new specials get a schedule */
+document.addEventListener('click',e=>{if(e.target.closest('#addSp')){e.stopImmediatePropagation();snap();S.specials.unshift({id:uid(),title:'New special',tag:'',desc:'',price:9.99,img:'enchiladas',on:false,days:[new Date().getDay()],allDay:true,start:'11:00',end:'14:00',until:'',orderable:true});save();toast('Special added. Pick its days, then switch it on.')}},true);
