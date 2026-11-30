@@ -8,6 +8,9 @@ function vtWrap(sel,kind,test,after){
     e.stopPropagation();e.preventDefault();
     VT(()=>{MV.pass=true;try{t.click()}finally{MV.pass=false}if(after)after(t)},kind)},true)}
 
+/* dashboard tab and sub-view changes: no page snapshots (too heavy for long pages), just a light fade-up */
+const _VTmv=VT;
+window.VT=VT=function(fn,kind){if(view==='owner'&&(!kind||kind==='soft')){fn();const m=document.getElementById('omain');if(m&&!RM()){m.classList.remove('tabin');void m.offsetWidth;m.classList.add('tabin');clearTimeout(MV.ti);MV.ti=setTimeout(()=>m.classList.remove('tabin'),400)}return}return _VTmv(fn,kind)};
 /* kitchen board: tickets glide between columns */
 vtWrap('button[data-ost],#kTest,#kcGo','kmove',()=>!!document.getElementById('kboard')||!!document.querySelector('.mdl.on #kcGo'),()=>{popIds=new Set();renderOwner()});
 /* live preview: the device frame morphs between phone, iPad and desktop */
@@ -37,4 +40,4 @@ if(view==='owner')setTimeout(()=>{(window.requestIdleCallback||((cb)=>setTimeout
 const _roMv=renderOwner;
 window.renderOwner=renderOwner=function(){_roMv.apply(this,arguments);if(view!=='owner')return;const m=document.getElementById('omain');if(!m)return;
   const changed=MV.lastTab!==null&&MV.lastTab!==oTab;pvLoad(changed&&!RM()?760:0);
-  if(MV.lastTab!==oTab){const first=MV.lastTab!==null;MV.lastTab=oTab;if(first&&!RM()){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter');clearTimeout(MV.et);MV.et=setTimeout(()=>m.classList.remove('enter'),1100);countUp(m)}}};
+  if(MV.lastTab!==oTab){const first=MV.lastTab!==null;MV.lastTab=oTab;if(first&&!RM())countUp(m)}};

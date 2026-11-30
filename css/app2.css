@@ -582,3 +582,7 @@ html[data-vt=pv]::view-transition-new(pvframe){animation:fadeI .35s .08s var(--e
 .frame iframe#wsPrev{opacity:0;transition:opacity .45s var(--ez)}
 .frame.ready iframe#wsPrev{opacity:1}
 .frame.ready .pvsk{opacity:0}
+/* light tab entrance (replaces page snapshots + per-section cascade) */
+.omain.tabin{animation:tabIn .3s var(--ez-out) both}
+@keyframes tabIn{from{opacity:0;transform:translate3d(0,8px,0)}}
+.omain.enter>*,.omain.enter .stats>*{animation:none}
