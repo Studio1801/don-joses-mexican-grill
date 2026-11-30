@@ -371,3 +371,5 @@ body.jobs-on .jhero{padding-top:210px}
 .pvwrap{width:100%;box-sizing:border-box}
 .pvwrap .frame{margin-left:auto;margin-right:auto}
 .wsprev{min-width:0}
+/* the preview wrapper shares the "phone" class with the #phone demo; strip that demo styling */
+.pvwrap.phone{width:100%;height:auto;background:none;border-radius:0;padding:0;box-shadow:none;margin:0}
