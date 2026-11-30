@@ -58,7 +58,7 @@ setInterval(()=>{if(autoResume()){renderAll();return}if(view==='owner'&&oTab==='
 const SMSBODY=o=>encodeURIComponent('Hi '+first(o.name)+', your Don Jose\'s order #'+o.no+' is ready for pickup at 2006 S Parsons Ave. See you soon!');
 function kcard(o){const t=totals(o.items),st=o.status,r=tk(o),ems=S.emails.filter(e=>e.ref===o.id),tel=o.phone.replace(/[^\d+]/g,'');
   const nxt={new:['Start cooking','cooking','btn-p'],cooking:['Mark ready','ready','btn-r'],ready:['Picked up','done','btn-g']}[st];
-  return '<div class="oc k '+st+(popIds.has(o.id)?' pop':'')+'" data-oc="'+o.id+'">'+
+  return '<div class="oc k '+st+(popIds.has(o.id)?' pop':'')+'" data-oc="'+o.id+'" style="--vtn:kt'+o.no+'">'+
   '<div class="t"><span class="no">#'+o.no+(o.test?'<em class="ktest">Test</em>':'')+'</span><span class="kb '+r.cls+'" data-tk="'+o.id+'">'+r.txt+'</span></div>'+
   '<div class="kpu">'+(isSched(o)?'<span class="ksch">Scheduled</span> Pickup '+esc(o.when.replace(/^Today at /,'today at '))+'':'Pickup <b>ASAP</b>')+' · placed <span data-ago="'+o.created+'">'+agoL(o.created)+'</span></div>'+
   (st==='cooking'?'<div class="kbar'+(Date.now()>dueOf(o)?' late':'')+'"><i data-tkbar="'+o.id+'" style="width:'+barPct(o)+'%"></i></div>':'')+

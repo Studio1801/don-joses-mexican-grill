@@ -520,3 +520,51 @@ body.jobs-on .jhero{padding-top:210px}
 .sptime{flex:1 1 230px;min-width:0;gap:8px}
 .sptime select{flex:1 1 0;min-width:0;width:auto}
 .sptime span{flex:none;font-weight:700;color:var(--soft)}
+
+/* ===== motion pass 2 ===== */
+/* press feedback (scale composes with any existing transform) */
+.prs{scale:.955;transition:scale .09s var(--ez)}
+.prs-out{animation:prsOut .45s var(--spring)}
+@keyframes prsOut{from{scale:.955}to{scale:1}}
+/* switches: springy thumb that stretches while pressed */
+.sw input{transition:background-color .3s var(--ez),box-shadow .3s var(--ez)}
+.sw input:before{transition:left .42s var(--spring),width .22s var(--ez)}
+.sw input:active:before{width:28px}
+.sw input:checked:active:before{left:15px}
+.sw input:focus-visible{box-shadow:0 0 0 4px rgba(228,20,27,.2)}
+/* kitchen board: tickets glide between columns */
+html[data-vt=kmove] .omain{view-transition-name:none}
+html[data-vt=kmove] .oc.k{view-transition-name:var(--vtn)}
+html[data-vt=kmove]::view-transition-group(*){animation-duration:.55s;animation-timing-function:var(--ez-out)}
+html[data-vt=kmove]::view-transition-old(root),html[data-vt=kmove]::view-transition-new(root){animation-duration:.22s}
+html[data-vt=kmove]::view-transition-new(*):only-child{animation:kIn .5s var(--spring) both}
+html[data-vt=kmove]::view-transition-old(*):only-child{animation:kOut .3s var(--ez) both}
+@keyframes kIn{from{opacity:0;transform:scale(.86) translateY(-10px)}}
+@keyframes kOut{to{opacity:0;transform:scale(.9)}}
+/* live preview: the device frame morphs */
+html[data-vt=pv] .omain{view-transition-name:none}
+html[data-vt=pv] #pvwrap .frame{view-transition-name:pvframe}
+html[data-vt=pv]::view-transition-group(pvframe){animation-duration:.55s;animation-timing-function:var(--ez-out)}
+html[data-vt=pv]::view-transition-old(pvframe){animation:fadeO .2s var(--ez) both}
+html[data-vt=pv]::view-transition-new(pvframe){animation:fadeI .35s .08s var(--ez) both}
+/* dashboard tab entrance: content cascades in */
+.omain.enter>*{animation:stIn .6s var(--ez-out) both}
+.omain.enter>*:nth-child(2){animation-delay:.04s}.omain.enter>*:nth-child(3){animation-delay:.08s}.omain.enter>*:nth-child(4){animation-delay:.12s}.omain.enter>*:nth-child(5){animation-delay:.16s}.omain.enter>*:nth-child(n+6){animation-delay:.2s}
+.omain.enter .stats>*{animation:stIn .6s var(--ez-out) both}
+.omain.enter .stats>*:nth-child(2){animation-delay:.06s}.omain.enter .stats>*:nth-child(3){animation-delay:.12s}.omain.enter .stats>*:nth-child(4){animation-delay:.18s}
+@keyframes stIn{from{opacity:0;transform:translateY(14px)}}
+/* hover lift on cards that are buttons */
+:where(.kpzo button,.pmi,.mrow,.jcard,.rcpt,.kstat,.ksnd){transition:border-color .25s var(--ez),background-color .25s var(--ez),box-shadow .3s var(--ez)}
+:where(.kpzo button,.jcard,.rcpt,.kstat):hover{box-shadow:0 12px 24px -18px rgba(0,0,0,.45)}
+/* chips that toggle on get a little pop */
+.pmpk button.on,.pmsecs button.on,.dreas button.on,.kact button:focus-visible{animation:tap .4s var(--spring)}
+.pmpk button,.pmsecs button,.kact a,.kact button,.kpq button,.pmchips button{transition:background-color .2s var(--ez),border-color .2s var(--ez),color .2s var(--ez)}
+/* new ticket + stat refresh */
+.oc.k.new{animation:none}
+.oc.k.pop{animation:kIn .55s var(--spring) both}
+.kpzb{animation:stIn .45s var(--ez-out) both}
+/* modal sheet feel on phones */
+@media (max-width:600px){.mdl{transition:transform .45s var(--ez-out),opacity .25s var(--ez)}}
+/* hero buttons fit on small phones */
+@media (max-width:420px){.hero .acts .btn{padding:0 16px;gap:8px}}
+@media (prefers-reduced-motion:reduce){.prs{scale:1}.omain.enter>*,.omain.enter .stats>*{animation:none}}
