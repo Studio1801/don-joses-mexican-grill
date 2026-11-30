@@ -1128,7 +1128,7 @@ html[data-vt=soft]::view-transition-new(omain){animation:fadeI .3s var(--ez) bot
         <p class="lede">Birthdays, office parties, holiday parties and showers. Send your request any time, even on our busiest night, and it goes straight onto our party calendar.</p>
         <ul class="points">
           <li id="ptMM">Your party here, for 6 to 74 guests</li>
-          <li>Pick a party menu, priced per person</li>
+          <li>Pick a party menu, built from our kitchen</li>
           <li>We call you to confirm every detail</li>
         </ul>
         <div class="ptiles" id="ptiles"></div>
@@ -1679,7 +1679,7 @@ function nextW(){readW();W.err='';
   if(W.step===3){if(W.name.length<2)W.err='Add your name.';else if(W.phone.replace(/\D/g,'').length<10)W.err='Add a phone number so we can confirm.';else if(S.site.form.emailReq&&!/^\S+@\S+\.\S+$/.test(W.email))W.err='Add your email address.';else if(S.site.form.notesReq&&W.notes.length<2)W.err='Tell us a little about your party.'}
   if(W.err){renderWizard();return}
   if(W.step<3){VT(()=>{W.step++;renderWizard()},'fwd');scrollCard();return}
-  const b={id:uid(),kind:W.kind,occ:W.occ,date:W.date,time:W.time,guests:W.guests,pkg:W.pkg,menu:Object.fromEntries(Object.entries(W.menu).filter(([k,q])=>q>0)),name:W.name,phone:W.phone,email:W.email,notes:W.notes,company:W.company,dur:W.dur,budget:W.budget,heard:W.heard,sms:W.sms,status:'new',created:Date.now()};
+  const b={id:uid(),kind:W.kind,occ:W.occ,date:W.date,time:W.time,guests:W.guests,pkg:W.pkg,menu:Object.fromEntries(Object.entries(W.menu).filter(([k,q])=>q>0)),name:W.name,phone:W.phone,email:W.email,notes:W.notes,company:W.company,dur:W.dur,budget:W.budget,heard:W.heard,sms:W.sms,status:'new',created:Date.now()};try{b.picks=pmPicks(b.menu)}catch(x){}
   S.bookings.push(b);W.done=b;VT(()=>{renderWizard()},'fwd');save();
   setTimeout(()=>{scrollCard();confetti()},40);
 }
@@ -2085,6 +2085,7 @@ setTimeout(reveal,250);addEventListener('hashchange',()=>setTimeout(()=>{reveal(
 <script src="js/jobs2.js"></script>
 <script src="js/owner2.js"></script>
 <script src="js/kitchen2.js"></script>
+<script src="js/pmenu2.js"></script>
 <script src="js/init2.js"></script>
 </body>
 </html>
